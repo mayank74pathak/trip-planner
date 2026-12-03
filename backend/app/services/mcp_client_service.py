@@ -1,21 +1,13 @@
-
 import json
-import os
 import logging
 
-from dotenv import load_dotenv
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from openai import AsyncOpenAI
 
-load_dotenv()
+from app import config  # CHANGED: settings now come from config.py
 
 logger = logging.getLogger(__name__)
-
-MCP_SERVER_URL = os.getenv(
-    "MCP_SERVER_URL",
-    "http://127.0.0.1:8001/mcp",
-)
 
 
 async def generate_with_mcp(prompt: str, model: str) -> str:
@@ -23,12 +15,13 @@ async def generate_with_mcp(prompt: str, model: str) -> str:
 
     client = AsyncOpenAI()
 
-    logger.info("Connecting to MCP server: %s", MCP_SERVER_URL)
+    logger.info("Connecting to MCP server: %s", config.MCP_SERVER_URL)  # CHANGED
 
     try:
-        async with streamable_http_client(MCP_SERVER_URL) as (
+        async with streamable_http_client(config.MCP_SERVER_URL) as (  # CHANGED
             read_stream,
             write_stream,
+            get_session_id,
         ):
             logger.info("MCP HTTP connection established")
 
@@ -76,11 +69,17 @@ async def generate_with_mcp(prompt: str, model: str) -> str:
                         round_number + 1,
                     )
 
-                    response = await client.responses.create(
-                        model=model,
-                        input=input_items,
-                        tools=openai_tools,
-                    )
+                    try:
+                        response = await client.responses.create(
+                            model=model,
+                            input=input_items,
+                            tools=openai_tools,
+                        )
+                    except Exception:
+                        logger.exception(
+                            "OpenAI Responses API request failed"
+                        )
+                        raise
 
                     calls = [
                         item for item in response.output
@@ -93,19 +92,30 @@ async def generate_with_mcp(prompt: str, model: str) -> str:
                                 "OpenAI returned an empty itinerary."
                             )
 
+                        logger.info("Itinerary generated successfully")
                         return response.output_text
 
                     input_items.extend(response.output)
 
                     for call in calls:
-                        logger.info("Executing MCP tool: %s", call.name)
+                        logger.info(
+                            "Executing MCP tool: %s",
+                            call.name,
+                        )
 
                         arguments = json.loads(call.arguments)
 
-                        result = await session.call_tool(
-                            call.name,
-                            arguments=arguments,
-                        )
+                        try:
+                            result = await session.call_tool(
+                                call.name,
+                                arguments=arguments,
+                            )
+                        except Exception:
+                            logger.exception(
+                                "MCP tool execution failed: %s",
+                                call.name,
+                            )
+                            raise
 
                         if result.isError:
                             output = {
@@ -134,3 +144,6 @@ async def generate_with_mcp(prompt: str, model: str) -> str:
     except Exception:
         logger.exception("MCP itinerary generation failed")
         raise
+
+    finally:
+        await client.close()

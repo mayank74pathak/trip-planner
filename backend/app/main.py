@@ -1,44 +1,27 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.database import engine, Base
 
-from app.models import User, Trip
-
+from app import config
 from app.routes import auth, trips
-
-
-Base.metadata.create_all(
-    bind=engine
-)
 
 
 app = FastAPI(
     title="Trip Planner API",
-    version="1.0.0"
+    version="1.0.0",
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://trip-planner-ten-iota.vercel.app",
-        "https://trip-planner-gvpww7sq8-mayank74pathaks-projects.vercel.app",
-    ],
+    allow_origins=config.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.include_router(
-    auth.router
-)
 
-app.include_router(
-    trips.router
-)
+app.include_router(auth.router)
+app.include_router(trips.router)
 
 
 @app.get("/")
 def root():
-
-    return {
-        "message": "Trip Planner API is running"
-    }
+    return {"message": "Trip Planner API is running"}

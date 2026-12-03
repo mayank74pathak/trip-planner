@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-
-import api from "../services/api";
+import api, { getErrorMessage, saveTokens } from "../services/api";
 
 function Login() {
   const navigate = useNavigate();
@@ -28,11 +27,11 @@ function Login() {
     try {
       const response = await api.post("/auth/login", form);
 
-      localStorage.setItem("access_token", response.data.access_token);
+      saveTokens(response.data);
 
       navigate("/dashboard");
     } catch (error) {
-      setError(error.response?.data?.detail || "Login failed");
+      setError(getErrorMessage(error, "Failed to create trip"));
     }
   }
 

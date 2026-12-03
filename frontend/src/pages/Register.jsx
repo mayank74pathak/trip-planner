@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import api from "../services/api";
+import api, { getErrorMessage } from "../services/api"; // CHANGED: import the helper
 
 function Register() {
   const navigate = useNavigate();
@@ -31,7 +31,7 @@ function Register() {
 
       navigate("/login");
     } catch (error) {
-      setError(error.response?.data?.detail || "Registration failed");
+      setError(getErrorMessage(error, "Registration failed")); // CHANGED: always a string
     }
   }
 
@@ -49,6 +49,8 @@ function Register() {
             type="text"
             name="name"
             placeholder="Name"
+            maxLength={100} // CHANGED: matches the database column
+            autoComplete="name" // CHANGED: lets the browser autofill
             value={form.name}
             onChange={handleChange}
             required
@@ -58,6 +60,7 @@ function Register() {
             type="email"
             name="email"
             placeholder="Email"
+            autoComplete="email" // CHANGED
             value={form.email}
             onChange={handleChange}
             required
@@ -66,7 +69,10 @@ function Register() {
           <input
             type="password"
             name="password"
-            placeholder="Password"
+            placeholder="Password (at least 8 characters)" // CHANGED: tell users the rule
+            minLength={8} // CHANGED: same rule as the backend
+            maxLength={128} // CHANGED
+            autoComplete="new-password" // CHANGED: browser offers a strong password
             value={form.password}
             onChange={handleChange}
             required

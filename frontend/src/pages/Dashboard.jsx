@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import api, { generateItinerary, getItinerary } from "../services/api";
+import api, {
+  clearTokens,
+  generateItinerary,
+  getItinerary,
+} from "../services/api";
 
 function formatDate(dateString) {
   if (!dateString) return "Date not set";
@@ -56,7 +60,7 @@ function Dashboard() {
   }, []);
 
   function logout() {
-    localStorage.removeItem("access_token");
+    clearTokens();
     navigate("/login");
   }
 

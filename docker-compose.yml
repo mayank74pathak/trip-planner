@@ -1,0 +1,57 @@
+# Starts the whole app with one command:  docker compose up --build
+#
+#   frontend  → http://localhost:5173
+#   backend   → http://localhost:8000/docs
+#   mcp       → internal only (the backend talks to it)
+#   db        → Postgres, data kept in a Docker volume
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: trip
+      POSTGRES_PASSWORD: trip
+      POSTGRES_DB: trip_planner
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trip -d trip_planner"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  mcp:
+    build: ./mcp-server
+    environment:
+      PORT: "8001"
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://trip:trip@db:5432/trip_planner
+      MCP_SERVER_URL: http://mcp:8001/mcp
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in the .env file next to docker-compose.yml}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5-mini}
+      CORS_ORIGINS: http://localhost:5173
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy # wait until Postgres accepts connections
+      mcp:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:

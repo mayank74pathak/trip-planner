@@ -1,13 +1,6 @@
 
-import os
-
-from dotenv import load_dotenv
+from app import config
 from app.services.mcp_client_service import generate_with_mcp
-
-load_dotenv()
-
-MODEL = os.getenv("OPENAI_MODEL", "gpt-5-mini")
-
 
 async def generate_itinerary(
     destination: str,
@@ -49,5 +42,5 @@ Include a budget summary and practical travel tips.
 
     return await generate_with_mcp(
         prompt=prompt,
-        model=MODEL,
+        model=config.OPENAI_MODEL,
     )
