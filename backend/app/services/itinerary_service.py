@@ -2,6 +2,7 @@
 from app import config
 from app.services.mcp_client_service import generate_with_mcp
 
+
 async def generate_itinerary(
     destination: str,
     start_date: str,

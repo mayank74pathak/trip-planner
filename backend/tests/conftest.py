@@ -5,6 +5,7 @@ never touch your real Postgres data and can't affect each other.
 """
 
 import os
+from datetime import date, timedelta
 
 # These must be set BEFORE the app is imported, because app/config.py
 # reads environment variables when it's first imported.
@@ -78,12 +79,20 @@ def auth_headers(tokens):
     return {"Authorization": f"Bearer {tokens['access_token']}"}
 
 
+def days_from_today(days):
+    """A date string relative to today, e.g. days_from_today(30) -> "2027-01-02".
+
+    Tests use relative dates so they never break just because time passed.
+    """
+    return (date.today() + timedelta(days=days)).isoformat()
+
+
 def valid_trip(**changes):
     """A valid trip body. Override any field, e.g. valid_trip(travelers=0)."""
     trip = {
         "destination": "Goa",
-        "start_date": "2026-12-10",
-        "end_date": "2026-12-13",
+        "start_date": days_from_today(30),
+        "end_date": days_from_today(33),
         "travelers": 2,
         "budget": 30000,
     }

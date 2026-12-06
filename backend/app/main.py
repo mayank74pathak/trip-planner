@@ -4,7 +4,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import config
 from app.routes import auth, trips
 
-
 app = FastAPI(
     title="Trip Planner API",
     version="1.0.0",

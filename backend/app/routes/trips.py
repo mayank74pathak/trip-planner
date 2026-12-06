@@ -13,11 +13,10 @@ from app.schemas.trip import (  # CHANGED: import TripResponse and check_date_ra
     TripResponse,
     TripUpdate,
     check_date_range,
-    check_not_in_past, 
+    check_not_in_past,
 )
 from app.services.auth_service import get_current_user
 from app.services.itinerary_service import generate_itinerary
-
 
 logger = logging.getLogger(__name__)
 

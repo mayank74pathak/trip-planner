@@ -1,10 +1,10 @@
 """Unit tests: the date rules on their own, without the API or a database."""
 
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
-from app.schemas.trip import MAX_TRIP_DAYS, check_date_range
+from app.schemas.trip import MAX_TRIP_DAYS, check_date_range, check_not_in_past
 
 
 def test_valid_range_passes():
@@ -32,3 +32,12 @@ def test_end_before_start_fails():
 def test_missing_date_is_skipped():
     check_date_range(None, date(2026, 12, 10))
     check_date_range(date(2026, 12, 10), None)
+
+
+def test_today_is_not_in_the_past():
+    check_not_in_past(date.today())
+
+
+def test_yesterday_is_in_the_past():
+    with pytest.raises(ValueError, match="past"):
+        check_not_in_past(date.today() - timedelta(days=1))

@@ -33,8 +33,8 @@ def test_generate_itinerary_sends_trip_details_to_ai(client, auth_headers, trip,
 
     fake_ai.assert_awaited_once_with(
         destination="Goa",
-        start_date="2026-12-10",
-        end_date="2026-12-13",
+        start_date=trip["start_date"],
+        end_date=trip["end_date"],
         travelers=2,
         budget=30000.0,
     )

@@ -1,7 +1,6 @@
 import pytest
 
-from tests.conftest import register_and_login, valid_trip
-
+from tests.conftest import days_from_today, register_and_login, valid_trip
 
 # ---------------- create ----------------
 
@@ -26,7 +25,7 @@ def test_create_trip_trims_destination(client, auth_headers):
 def test_one_day_trip_is_allowed(client, auth_headers):
     response = client.post(
         "/trips/",
-        json=valid_trip(start_date="2026-12-10", end_date="2026-12-10"),
+        json=valid_trip(start_date=days_from_today(30), end_date=days_from_today(30)),
         headers=auth_headers,
     )
 
@@ -36,7 +35,7 @@ def test_one_day_trip_is_allowed(client, auth_headers):
 def test_thirty_day_trip_is_allowed(client, auth_headers):
     response = client.post(
         "/trips/",
-        json=valid_trip(start_date="2026-12-01", end_date="2026-12-30"),
+        json=valid_trip(start_date=days_from_today(30), end_date=days_from_today(59)),
         headers=auth_headers,
     )
 
@@ -47,9 +46,10 @@ def test_thirty_day_trip_is_allowed(client, auth_headers):
 @pytest.mark.parametrize(
     "changes",
     [
-        {"end_date": "2026-12-05"},           # ends before it starts
-        {"end_date": "2026-12-31",
-         "start_date": "2026-12-01"},         # 31 days, over the limit
+        {"end_date": days_from_today(25)},    # ends before it starts
+        {"end_date": days_from_today(60)},    # 31 days, over the limit
+        {"start_date": days_from_today(-1),
+         "end_date": days_from_today(2)},     # starts yesterday
         {"travelers": 0},
         {"travelers": 51},
         {"budget": 0},
@@ -59,7 +59,7 @@ def test_thirty_day_trip_is_allowed(client, auth_headers):
         {"start_date": "not-a-date"},
     ],
     ids=[
-        "end-before-start", "over-30-days", "0-travelers", "51-travelers",
+        "end-before-start", "over-30-days", "starts-in-past", "0-travelers", "51-travelers",
         "zero-budget", "negative-budget", "blank-destination",
         "destination-too-long", "invalid-date",
     ],
@@ -117,12 +117,56 @@ def test_partial_update(client, auth_headers, trip):
 
 
 def test_update_rejects_end_date_before_saved_start_date(client, auth_headers, trip):
-    # The trip starts 2026-12-10; only end_date is sent
+    # The trip starts 30 days from now; only end_date is sent
     response = client.put(
-        f"/trips/{trip['id']}", json={"end_date": "2026-12-01"}, headers=auth_headers
+        f"/trips/{trip['id']}", json={"end_date": days_from_today(10)}, headers=auth_headers
     )
 
     assert response.status_code == 422
+
+
+def test_update_rejects_start_date_in_past(client, auth_headers, trip):
+    response = client.put(
+        f"/trips/{trip['id']}", json={"start_date": days_from_today(-1)}, headers=auth_headers
+    )
+
+    assert response.status_code == 422
+    assert "past" in response.json()["detail"]
+
+
+def test_can_edit_trip_that_already_started(client, auth_headers, trip, db_session):
+    from datetime import date, timedelta
+
+    from app.models.trip import Trip
+
+    # Pretend the trip started 2 days ago (put it straight into the database)
+    saved = db_session.get(Trip, trip["id"])
+    saved.start_date = date.today() - timedelta(days=2)
+    saved.end_date = date.today() + timedelta(days=1)
+    db_session.commit()
+
+    # The Edit form sends every field, including the unchanged start date
+    body = {
+        "destination": "Goa",
+        "start_date": saved.start_date.isoformat(),
+        "end_date": saved.end_date.isoformat(),
+        "travelers": 5,
+        "budget": 30000,
+    }
+    response = client.put(f"/trips/{trip['id']}", json=body, headers=auth_headers)
+
+    assert response.status_code == 200
+    assert response.json()["travelers"] == 5
+
+
+def test_trip_starting_today_is_allowed(client, auth_headers):
+    response = client.post(
+        "/trips/",
+        json=valid_trip(start_date=days_from_today(0), end_date=days_from_today(2)),
+        headers=auth_headers,
+    )
+
+    assert response.status_code == 201
 
 
 def test_update_rejects_invalid_travelers(client, auth_headers, trip):
