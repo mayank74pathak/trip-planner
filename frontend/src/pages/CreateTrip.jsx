@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import api from "../services/api";
+import api, { getErrorMessage } from "../services/api";
 
 function CreateTrip() {
   const navigate = useNavigate();
@@ -13,6 +13,9 @@ function CreateTrip() {
     travelers: 1,
     budget: "",
   });
+
+  // Today's date as "YYYY-MM-DD" in the user's own timezone             // NEW
+  const today = new Date().toLocaleDateString("en-CA"); // NEW
 
   function handleChange(e) {
     setForm({
@@ -27,19 +30,15 @@ function CreateTrip() {
     try {
       await api.post("/trips/", {
         destination: form.destination,
-
         start_date: form.start_date,
-
         end_date: form.end_date,
-
         travelers: Number(form.travelers),
-
         budget: Number(form.budget),
       });
 
       navigate("/dashboard");
     } catch (error) {
-      alert(error.response?.data?.detail || "Failed to create trip");
+      alert(getErrorMessage(error, "Failed to create trip"));
     }
   }
 
@@ -54,6 +53,7 @@ function CreateTrip() {
           <input
             name="destination"
             placeholder="e.g. Goa"
+            maxLength={100}
             value={form.destination}
             onChange={handleChange}
             required
@@ -64,6 +64,7 @@ function CreateTrip() {
           <input
             type="date"
             name="start_date"
+            min={today} // NEW: can't pick a day before today
             value={form.start_date}
             onChange={handleChange}
             required
@@ -74,6 +75,7 @@ function CreateTrip() {
           <input
             type="date"
             name="end_date"
+            min={form.start_date || today} // NEW: was min={form.start_date}
             value={form.end_date}
             onChange={handleChange}
             required
@@ -84,18 +86,21 @@ function CreateTrip() {
           <input
             type="number"
             name="travelers"
-            min="1"
+            min={1}
+            max={50}
             value={form.travelers}
             onChange={handleChange}
             required
           />
 
-          <label>Budget</label>
+          <label>Budget (INR)</label>
 
           <input
             type="number"
             name="budget"
             placeholder="30000"
+            min={1}
+            step="0.01"
             value={form.budget}
             onChange={handleChange}
             required

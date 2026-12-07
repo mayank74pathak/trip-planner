@@ -1,0 +1,14 @@
+# Linter settings, shared by your Mac and GitHub Actions
+line-length = 100
+target-version = "py312"
+
+[lint]
+# E = style errors, F = real bugs (unused imports, undefined names), I = import order
+select = ["E", "F", "I"]
+ignore = [
+    "E501",  # long lines: allowed
+]
+
+[lint.per-file-ignores]
+# Alembic's env.py must import our app AFTER its own setup lines
+"alembic/env.py" = ["E402"]

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import api from "../services/api";
+import api, { getErrorMessage } from "../services/api"; // CHANGED: import the helper
 
 function EditTrip() {
   const { id } = useParams();
@@ -25,7 +25,8 @@ function EditTrip() {
           budget: trip.budget,
         });
       } catch (error) {
-        alert("Failed to load trip");
+        // CHANGED: show the real reason (e.g. "Trip not found"), and `error` is now used
+        alert(getErrorMessage(error, "Failed to load trip"));
 
         navigate("/dashboard");
       }
@@ -59,7 +60,7 @@ function EditTrip() {
 
       navigate("/dashboard");
     } catch (error) {
-      alert(error.response?.data?.detail || "Failed to update trip");
+      alert(getErrorMessage(error, "Failed to update trip")); // CHANGED: readable errors
     }
   }
 
@@ -73,8 +74,10 @@ function EditTrip() {
 
           <input
             name="destination"
+            maxLength={100} // CHANGED
             value={form.destination}
             onChange={handleChange}
+            required // CHANGED
           />
 
           <label>Start Date</label>
@@ -84,6 +87,7 @@ function EditTrip() {
             name="start_date"
             value={form.start_date}
             onChange={handleChange}
+            required // CHANGED
           />
 
           <label>End Date</label>
@@ -91,8 +95,10 @@ function EditTrip() {
           <input
             type="date"
             name="end_date"
+            min={form.start_date} // CHANGED: can't pick a date before the start
             value={form.end_date}
             onChange={handleChange}
+            required // CHANGED
           />
 
           <label>Travelers</label>
@@ -100,18 +106,23 @@ function EditTrip() {
           <input
             type="number"
             name="travelers"
-            min="1"
+            min={1}
+            max={50} // CHANGED
             value={form.travelers}
             onChange={handleChange}
+            required // CHANGED
           />
 
-          <label>Budget</label>
+          <label>Budget (INR)</label>
 
           <input
             type="number"
             name="budget"
+            min={1} // CHANGED
+            step="0.01" // CHANGED
             value={form.budget}
             onChange={handleChange}
+            required // CHANGED
           />
 
           <button type="submit">Update Trip</button>

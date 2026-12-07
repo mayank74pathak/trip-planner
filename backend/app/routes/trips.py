@@ -1,18 +1,22 @@
-
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
 from openai import OpenAIError
+from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.models.itinerary import Itinerary
 from app.models.trip import Trip
 from app.models.user import User
-from app.models.itinerary import Itinerary
-from app.schemas.trip import TripCreate, TripUpdate
+from app.schemas.trip import (  # CHANGED: import TripResponse and check_date_range
+    TripCreate,
+    TripResponse,
+    TripUpdate,
+    check_date_range,
+    check_not_in_past,
+)
 from app.services.auth_service import get_current_user
 from app.services.itinerary_service import generate_itinerary
-
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +30,8 @@ router = APIRouter(
 # CREATE TRIP
 # ============================================================
 
-@router.post("/")
+# CHANGED: response_model + 201 Created
+@router.post("/", response_model=TripResponse, status_code=status.HTTP_201_CREATED)
 def create_trip(
     trip_data: TripCreate,
     db: Session = Depends(get_db),
@@ -52,7 +57,7 @@ def create_trip(
 # GET ALL TRIPS OF CURRENT USER
 # ============================================================
 
-@router.get("/")
+@router.get("/", response_model=list[TripResponse])  # CHANGED
 def get_trips(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
@@ -66,7 +71,7 @@ def get_trips(
 # GET ONE TRIP
 # ============================================================
 
-@router.get("/{trip_id}")
+@router.get("/{trip_id}", response_model=TripResponse)  # CHANGED
 def get_trip(
     trip_id: int,
     db: Session = Depends(get_db),
@@ -90,7 +95,7 @@ def get_trip(
 # UPDATE TRIP
 # ============================================================
 
-@router.put("/{trip_id}")
+@router.put("/{trip_id}", response_model=TripResponse)  # CHANGED
 def update_trip(
     trip_id: int,
     trip_data: TripUpdate,
@@ -108,14 +113,24 @@ def update_trip(
             detail="Trip not found"
         )
 
-    update_data = trip_data.model_dump(exclude_unset=True)
+    # CHANGED: ignore fields sent as null, so NOT NULL columns can't be emptied
+    update_data = trip_data.model_dump(exclude_unset=True, exclude_none=True)
 
-    if "interests" in update_data:
-        interests = update_data["interests"]
-        update_data["interests"] = (
-            ",".join(interests)
-            if interests is not None
-            else None
+    # CHANGED: check the dates the trip WILL have after this update
+    try:
+        # Only a CHANGED start date must not be in the past, so trips that     # NEW
+        # already started can still be edited (the form always sends it)      # NEW
+        new_start = update_data.get("start_date")                              # NEW
+        if new_start is not None and new_start != trip.start_date:             # NEW
+            check_not_in_past(new_start) 
+        check_date_range(
+            update_data.get("start_date", trip.start_date),
+            update_data.get("end_date", trip.end_date),
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc),
         )
 
     for key, value in update_data.items():

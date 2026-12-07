@@ -1,12 +1,4 @@
-from sqlalchemy import (
-    Column,
-    Integer,
-    String,
-    Date,
-    Numeric,
-    ForeignKey,
-    DateTime
-)
+from sqlalchemy import Column, Date, DateTime, ForeignKey, Integer, Numeric, String
 from sqlalchemy.sql import func
 
 from app.database import Base

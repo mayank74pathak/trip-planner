@@ -1,12 +1,15 @@
 # Trip Planner
 
+[![CI](https://github.com/mayank74pathak/trip-planner/actions/workflows/ci.yml/badge.svg)](https://github.com/mayank74pathak/trip-planner/actions/workflows/ci.yml)
+
 A full-stack trip planning app. Users sign up, create trips (destination, dates, number of travelers, budget), and generate a day-by-day itinerary with AI. The itinerary is produced by an OpenAI model that can call tools on a separate **MCP (Model Context Protocol) server** to look up attractions and estimate trip costs against the budget.
 
  
 
 ## Features
 
-- Account registration and login with JWT authentication
+- Account registration and login with JWT authentication: 30-minute access tokens, 7-day refresh tokens, and silent token refresh in the frontend
+- Input validation on every endpoint (dates, trip length, travelers, budget, no trips in the past), with readable error messages in the UI
 - Create, view, edit and delete trips (each user sees only their own trips)
 - AI-generated itineraries organized by day, with morning, afternoon and evening plans, estimated costs, a budget summary and travel tips
 - Itineraries saved to PostgreSQL, so they can be reopened later
@@ -36,6 +39,9 @@ When a user generates an itinerary, the backend connects to the MCP server, disc
 | Backend    | FastAPI, SQLAlchemy, PostgreSQL (psycopg), Pydantic, python-jose (JWT), pwdlib (Argon2) |
 | AI         | OpenAI Responses API (default model `gpt-5-mini`), MCP Python SDK |
 | MCP server | `mcp` FastMCP over Streamable HTTP |
+| Database   | PostgreSQL, Alembic migrations |
+| Quality    | pytest (74 tests, mocked LLM), ruff, ESLint, GitHub Actions CI |
+| Running it | Docker Compose (Postgres, MCP server, backend, nginx frontend) |
 
 ## Project structure
 
@@ -61,7 +67,18 @@ trip-planner/
     └── requirements.txt
 ```
 
-## Getting started
+## Quick start with Docker
+
+The easiest way to run everything: Postgres, the MCP server, the backend and the frontend.
+
+```bash
+cp .env.example .env      # then fill in SECRET_KEY and OPENAI_API_KEY
+docker compose up --build
+```
+
+Open http://localhost:5173 (app) and http://localhost:8000/docs (API). The backend applies database migrations automatically on startup.
+
+## Getting started (without Docker)
 
 ### Prerequisites
 
@@ -102,15 +119,14 @@ OPENAI_MODEL=gpt-5-mini
 MCP_SERVER_URL=http://127.0.0.1:8001/mcp
 ```
 
-Run the API:
+Create the database tables, then run the API:
 
 ```bash
+alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-The tables are created automatically on startup. Interactive API docs are at http://127.0.0.1:8000/docs.
-
-> **Local development note:** CORS in `backend/app/main.py` only allows the deployed Vercel URLs. Add `http://localhost:5173` to `allow_origins` when running the frontend locally.
+Interactive API docs are at http://127.0.0.1:8000/docs. `http://localhost:5173` is allowed by CORS by default; set `CORS_ORIGINS` (comma-separated) to change the allowed origins.
 
 ### 3. Frontend
 
@@ -133,6 +149,15 @@ npm run dev
 
 Open http://localhost:5173.
 
+## Running tests
+
+```bash
+cd backend && python -m pytest       # 64 API tests: in-memory database, mocked LLM, no API key needed
+cd mcp-server && python -m pytest    # 10 MCP tool tests
+```
+
+Linting: `ruff check .` (backend and mcp-server) and `npm run lint` (frontend). GitHub Actions runs all of these on every push and pull request.
+
 ## Environment variables
 
 | Variable | Service | Description |
@@ -140,6 +165,9 @@ Open http://localhost:5173.
 | `DATABASE_URL` | Backend | SQLAlchemy connection URL for PostgreSQL |
 | `SECRET_KEY` | Backend | Secret used to sign JWTs |
 | `ALGORITHM` | Backend | JWT algorithm (default `HS256`) |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Backend | Access token lifetime (default `30`) |
+| `REFRESH_TOKEN_EXPIRE_DAYS` | Backend | Refresh token lifetime (default `7`) |
+| `CORS_ORIGINS` | Backend | Comma-separated frontend URLs allowed to call the API |
 | `OPENAI_API_KEY` | Backend | OpenAI API key |
 | `OPENAI_MODEL` | Backend | Model used for itineraries (default `gpt-5-mini`) |
 | `MCP_SERVER_URL` | Backend | MCP endpoint (default `http://127.0.0.1:8001/mcp`) |
@@ -153,7 +181,9 @@ All `/trips` endpoints need an `Authorization: Bearer <token>` header.
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | `POST` | `/auth/register` | Create an account (`name`, `email`, `password`) |
-| `POST` | `/auth/login` | Log in and receive an access token |
+| `POST` | `/auth/login` | Log in and receive an access token and a refresh token |
+| `POST` | `/auth/refresh` | Exchange a refresh token for a new pair of tokens |
+| `GET` | `/auth/me` | Get the logged-in user |
 | `GET` | `/trips/` | List the current user's trips |
 | `POST` | `/trips/` | Create a trip (`destination`, `start_date`, `end_date`, `travelers`, `budget`) |
 | `GET` | `/trips/{trip_id}` | Get one trip |
