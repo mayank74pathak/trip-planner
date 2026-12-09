@@ -1,4 +1,4 @@
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, Text
+from sqlalchemy import JSON, Column, DateTime, ForeignKey, Integer, Text
 from sqlalchemy.sql import func
 
 from app.database import Base
@@ -16,7 +16,11 @@ class Itinerary(Base):
         unique=True
     )
 
+    # Readable text version (kept so older itineraries still work)
     content = Column(Text, nullable=False)
+
+    # Structured version: the ItineraryPlan as JSON (empty for old itineraries)
+    plan = Column(JSON, nullable=True)
 
     created_at = Column(
         DateTime(timezone=True),

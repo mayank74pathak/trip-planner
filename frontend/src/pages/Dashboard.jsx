@@ -6,6 +6,7 @@ import api, {
   generateItinerary,
   getItinerary,
 } from "../services/api";
+import ItineraryPlanView from "../components/ItineraryPlanView"; // NEW (Phase 1)
 
 function formatDate(dateString) {
   if (!dateString) return "Date not set";
@@ -36,6 +37,7 @@ function Dashboard() {
 
   const [trips, setTrips] = useState([]);
   const [itinerary, setItinerary] = useState("");
+  const [plan, setPlan] = useState(null); // NEW: structured itinerary (day cards)
   const [selectedTripId, setSelectedTripId] = useState(null);
 
   const [loading, setLoading] = useState(false);
@@ -88,6 +90,7 @@ function Dashboard() {
       if (selectedTripId === id) {
         setSelectedTripId(null);
         setItinerary("");
+        setPlan(null); // NEW
       }
 
       setError("");
@@ -101,10 +104,12 @@ function Dashboard() {
     setLoading(true);
     setError("");
     setItinerary("");
+    setPlan(null); // NEW
 
     try {
       const result = await generateItinerary(tripId);
       setItinerary(result.itinerary);
+      setPlan(result.plan ?? null); // NEW
     } catch (err) {
       setError(
         // CHANGED
@@ -123,10 +128,12 @@ function Dashboard() {
     setLoading(true);
     setError("");
     setItinerary("");
+    setPlan(null); // NEW
 
     try {
       const result = await getItinerary(tripId);
       setItinerary(result.itinerary);
+      setPlan(result.plan ?? null); // NEW: null for itineraries saved before Phase 1
     } catch (err) {
       setError(getErrorMessage(err, "Failed to load the saved itinerary.")); // CHANGED
     } finally {
@@ -340,7 +347,12 @@ function Dashboard() {
             </div>
 
             <div className="itinerary-content">
-              <pre>{itinerary}</pre>
+              {/* NEW: day cards when there is a plan, old text otherwise */}
+              {plan ? (
+                <ItineraryPlanView plan={plan} budget={selectedTrip?.budget} />
+              ) : (
+                <pre>{itinerary}</pre>
+              )}
             </div>
           </section>
         )}

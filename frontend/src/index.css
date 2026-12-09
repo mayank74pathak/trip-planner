@@ -634,6 +634,169 @@ textarea:focus {
   line-height: 1.9;
 }
 
+/* Structured itinerary (day cards) */
+
+.plan-summary {
+  margin: 0 0 22px;
+  color: #3b504a;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.plan-days {
+  display: grid;
+  gap: 16px;
+}
+
+.day-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.day-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: #f6fbf9;
+  border-bottom: 1px solid var(--border);
+}
+
+.day-card-header h3 {
+  margin: 2px 0 0;
+  font-size: 16px;
+}
+
+.day-number {
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.day-date {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.activity-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: 14px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.activity:last-child {
+  border-bottom: none;
+}
+
+.activity-time {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.activity-body strong {
+  display: block;
+  font-size: 14px;
+}
+
+.activity-place {
+  display: block;
+  margin-top: 2px;
+  color: var(--primary);
+  font-size: 12px;
+}
+
+.activity-body p {
+  margin: 6px 0 0;
+  color: #3b504a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.activity-cost {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.day-card-footer {
+  padding: 10px 18px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+  background: #fbfdfc;
+  border-top: 1px solid var(--border);
+}
+
+.day-card-footer strong {
+  color: var(--text);
+}
+
+.plan-budget {
+  margin-top: 20px;
+  padding: 16px 18px;
+  background: var(--primary-light);
+  border-radius: 14px;
+}
+
+.plan-budget.over {
+  background: #fdecec;
+}
+
+.plan-budget p {
+  margin: 6px 0 0;
+  color: #3b504a;
+  font-size: 13px;
+}
+
+.plan-total {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 20px;
+}
+
+.plan-budget-of {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.plan-tips {
+  margin-top: 20px;
+}
+
+.plan-tips h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.plan-tips ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #3b504a;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+@media (max-width: 640px) {
+  .activity {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
 /* Create / edit trip forms */
 
 .form-page {
