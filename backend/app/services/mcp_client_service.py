@@ -1,24 +1,32 @@
 import json
 import logging
+from typing import TypeVar
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from openai import AsyncOpenAI
+from pydantic import BaseModel
 
-from app import config  # CHANGED: settings now come from config.py
+from app import config
 
 logger = logging.getLogger(__name__)
 
+OutputT = TypeVar("OutputT", bound=BaseModel)
 
-async def generate_with_mcp(prompt: str, model: str) -> str:
-    """Generate an itinerary using OpenAI and MCP tools."""
+
+async def generate_with_mcp(prompt: str, model: str, output_type: type[OutputT]) -> OutputT:
+    """Run the OpenAI tool-calling loop with MCP tools.
+
+    The final answer must match `output_type` (a Pydantic model): OpenAI
+    "structured outputs" guarantee JSON in that shape, and the SDK parses it.
+    """
 
     client = AsyncOpenAI()
 
-    logger.info("Connecting to MCP server: %s", config.MCP_SERVER_URL)  # CHANGED
+    logger.info("Connecting to MCP server: %s", config.MCP_SERVER_URL)
 
     try:
-        async with streamable_http_client(config.MCP_SERVER_URL) as (  # CHANGED
+        async with streamable_http_client(config.MCP_SERVER_URL) as (
             read_stream,
             write_stream,
             get_session_id,
@@ -70,10 +78,12 @@ async def generate_with_mcp(prompt: str, model: str) -> str:
                     )
 
                     try:
-                        response = await client.responses.create(
+                        # parse() = create() + "the final answer must match output_type"
+                        response = await client.responses.parse(
                             model=model,
                             input=input_items,
                             tools=openai_tools,
+                            text_format=output_type,
                         )
                     except Exception:
                         logger.exception(
@@ -87,13 +97,15 @@ async def generate_with_mcp(prompt: str, model: str) -> str:
                     ]
 
                     if not calls:
-                        if not response.output_text:
+                        # No more tool calls: this is the final answer, already parsed
+                        parsed = response.output_parsed
+                        if parsed is None:
                             raise RuntimeError(
-                                "OpenAI returned an empty itinerary."
+                                "OpenAI did not return a valid itinerary."
                             )
 
                         logger.info("Itinerary generated successfully")
-                        return response.output_text
+                        return parsed
 
                     input_items.extend(response.output)
 

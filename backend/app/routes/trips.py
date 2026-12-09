@@ -16,6 +16,7 @@ from app.schemas.trip import (  # CHANGED: import TripResponse and check_date_ra
     check_not_in_past,
 )
 from app.services.auth_service import get_current_user
+from app.services.itinerary_format import plan_to_text  # NEW (Phase 1)
 from app.services.itinerary_service import generate_itinerary
 
 logger = logging.getLogger(__name__)
@@ -122,7 +123,7 @@ def update_trip(
         # already started can still be edited (the form always sends it)      # NEW
         new_start = update_data.get("start_date")                              # NEW
         if new_start is not None and new_start != trip.start_date:             # NEW
-            check_not_in_past(new_start) 
+            check_not_in_past(new_start)
         check_date_range(
             update_data.get("start_date", trip.start_date),
             update_data.get("end_date", trip.end_date),
@@ -198,15 +199,16 @@ async def generate_trip_itinerary(
 
     # 2. Generate itinerary using the MCP-enabled service.
     try:
-        itinerary_text = await generate_itinerary(
+        # CHANGED (Phase 1): returns an ItineraryPlan object, and takes real dates
+        plan = await generate_itinerary(
             destination=trip.destination,
-            start_date=str(trip.start_date),
-            end_date=str(trip.end_date),
+            start_date=trip.start_date,
+            end_date=trip.end_date,
             travelers=trip.travelers,
             budget=float(trip.budget),
         )
 
-        if not itinerary_text or not itinerary_text.strip():
+        if not plan.days:  # CHANGED: "empty" now means a plan with no days
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
                 detail="The AI returned an empty itinerary."
@@ -234,17 +236,22 @@ async def generate_trip_itinerary(
             )
         )
 
-    # 3. Create or update the saved itinerary.
+    # 3. Create or update the saved itinerary (structured JSON + readable text).
+    plan_data = plan.model_dump(mode="json")  # NEW: the plan as plain JSON data
+    itinerary_text = plan_to_text(plan)  # NEW: readable text version
+
     itinerary = db.query(Itinerary).filter(
         Itinerary.trip_id == trip.id
     ).first()
 
     if itinerary:
         itinerary.content = itinerary_text
+        itinerary.plan = plan_data  # NEW
     else:
         itinerary = Itinerary(
             trip_id=trip.id,
-            content=itinerary_text
+            content=itinerary_text,
+            plan=plan_data,  # NEW
         )
         db.add(itinerary)
 
@@ -266,7 +273,8 @@ async def generate_trip_itinerary(
         "message": "Itinerary generated successfully",
         "trip_id": trip.id,
         "itinerary_id": itinerary.id,
-        "itinerary": itinerary.content
+        "itinerary": itinerary.content,
+        "plan": itinerary.plan,  # NEW
     }
 
 
@@ -305,5 +313,6 @@ def get_saved_itinerary(
     return {
         "trip_id": trip.id,
         "itinerary_id": itinerary.id,
-        "itinerary": itinerary.content
+        "itinerary": itinerary.content,
+        "plan": itinerary.plan,  # NEW
     }

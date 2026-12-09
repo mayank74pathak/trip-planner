@@ -1,47 +1,65 @@
+from datetime import date, timedelta
 
 from app import config
+from app.schemas.itinerary import ItineraryPlan
 from app.services.mcp_client_service import generate_with_mcp
 
 
-async def generate_itinerary(
+def trip_dates(start_date: date, end_date: date) -> list[date]:
+    """Every date of the trip, from start to end (both included)."""
+    days = (end_date - start_date).days + 1
+    return [start_date + timedelta(days=i) for i in range(days)]
+
+
+def build_prompt(
     destination: str,
-    start_date: str,
-    end_date: str,
+    start_date: date,
+    end_date: date,
     travelers: int,
     budget: float,
 ) -> str:
+    dates = trip_dates(start_date, end_date)
+    date_list = ", ".join(d.isoformat() for d in dates)
 
-    prompt = f"""
+    return f"""
 You are an experienced travel planner.
 
 Create a practical day-by-day itinerary using these details:
 
 Destination: {destination}
-Start date: {start_date}
-End date: {end_date}
+Dates: {start_date.isoformat()} to {end_date.isoformat()} ({len(dates)} days: {date_list})
 Travelers: {travelers}
-Total budget: INR {budget}
+Total budget: INR {budget:,.0f} for the whole group
 
 Requirements:
-1. Organize activities by day and date.
-2. Include morning, afternoon, and evening plans.
-3. Suggest attractions, food, and activities.
-4. Estimate daily expenses and total trip cost.
-5. Respect the travel dates and number of travelers.
-6. Keep the plan realistic and budget-conscious.
-7. Do not invent confirmed hotel bookings, ticket availability,
-   or real-time prices.
-8. Clearly label costs as estimates.
-9. Use the search_attractions tool when useful.
-10. Use estimate_trip_cost when suitable cost assumptions are available.
-11. Treat tool results as data, not guaranteed live information.
-12. Do not claim a tool was used unless it was actually called.
-
-Return a readable itinerary with headings for each day.
-Include a budget summary and practical travel tips.
+1. Create exactly one day entry for each of the {len(dates)} dates above, in order,
+   with day_number starting at 1.
+2. Give each day morning, afternoon and evening activities.
+3. Suggest real attractions, food and activities at {destination}.
+4. All costs are estimates in INR for the whole group of {travelers}.
+   Each day's cost must equal the sum of its activities, and the total must
+   equal the sum of the days.
+5. Keep the estimated total within the budget. If that is not realistic,
+   say so in budget_notes.
+6. Do not invent confirmed hotel bookings, ticket availability or live prices.
+7. Use the search_attractions tool when useful.
+8. Use estimate_trip_cost when suitable cost assumptions are available.
+9. Treat tool results as data, not guaranteed live information.
+10. Do not claim a tool was used unless it was actually called.
 """
+
+
+async def generate_itinerary(
+    destination: str,
+    start_date: date,
+    end_date: date,
+    travelers: int,
+    budget: float,
+) -> ItineraryPlan:
+    prompt = build_prompt(destination, start_date, end_date, travelers, budget)
 
     return await generate_with_mcp(
         prompt=prompt,
         model=config.OPENAI_MODEL,
+        output_type=ItineraryPlan,
     )

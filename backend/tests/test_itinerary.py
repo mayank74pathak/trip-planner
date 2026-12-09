@@ -1,18 +1,52 @@
 """Itinerary tests. OpenAI and the MCP server are replaced with fakes,
 so these tests are free, fast and work without internet."""
 
+from datetime import date
 from unittest.mock import AsyncMock
 
 import pytest
 from openai import OpenAIError
 
-FAKE_ITINERARY = "Day 1: Baga Beach\nDay 2: Fort Aguada"
+from app.schemas.itinerary import Activity, DayPlan, ItineraryPlan
+from app.services.itinerary_format import plan_to_text
+
+FAKE_PLAN = ItineraryPlan(
+    summary="Three relaxed days of beaches and forts in Goa.",
+    days=[
+        DayPlan(
+            day_number=1,
+            date="2027-01-01",
+            theme="North Goa beaches",
+            activities=[
+                Activity(
+                    time_of_day="morning",
+                    title="Swim at Baga Beach",
+                    place="Baga Beach",
+                    description="Start the trip with a swim.",
+                    estimated_cost_inr=0,
+                ),
+                Activity(
+                    time_of_day="evening",
+                    title="Seafood dinner",
+                    place="Britto's",
+                    description="Dinner by the sea.",
+                    estimated_cost_inr=2500,
+                ),
+            ],
+            estimated_day_cost_inr=2500,
+        ),
+    ],
+    estimated_total_cost_inr=2500,
+    budget_notes="Well within budget.",
+    tips=["Carry sunscreen."],
+)
+FAKE_ITINERARY = plan_to_text(FAKE_PLAN)
 
 
 @pytest.fixture
 def fake_ai(monkeypatch):
     """Replace the real AI call with a fake that returns FAKE_ITINERARY."""
-    fake = AsyncMock(return_value=FAKE_ITINERARY)
+    fake = AsyncMock(return_value=FAKE_PLAN)
     # Patch the name the route actually uses (where it's imported, not where it's defined)
     monkeypatch.setattr("app.routes.trips.generate_itinerary", fake)
     return fake
@@ -23,9 +57,11 @@ def test_generate_itinerary_saves_and_returns_it(client, auth_headers, trip, fak
 
     assert response.status_code == 200
     assert response.json()["itinerary"] == FAKE_ITINERARY
+    assert response.json()["plan"] == FAKE_PLAN.model_dump(mode="json")
 
     saved = client.get(f"/trips/{trip['id']}/itinerary", headers=auth_headers)
     assert saved.json()["itinerary"] == FAKE_ITINERARY
+    assert saved.json()["plan"]["days"][0]["activities"][0]["place"] == "Baga Beach"
 
 
 def test_generate_itinerary_sends_trip_details_to_ai(client, auth_headers, trip, fake_ai):
@@ -33,8 +69,8 @@ def test_generate_itinerary_sends_trip_details_to_ai(client, auth_headers, trip,
 
     fake_ai.assert_awaited_once_with(
         destination="Goa",
-        start_date=trip["start_date"],
-        end_date=trip["end_date"],
+        start_date=date.fromisoformat(trip["start_date"]),
+        end_date=date.fromisoformat(trip["end_date"]),
         travelers=2,
         budget=30000.0,
     )
@@ -43,13 +79,14 @@ def test_generate_itinerary_sends_trip_details_to_ai(client, auth_headers, trip,
 def test_regenerating_replaces_the_itinerary(client, auth_headers, trip, fake_ai):
     first = client.post(f"/trips/{trip['id']}/generate-itinerary", headers=auth_headers)
 
-    fake_ai.return_value = "A brand new plan"
+    new_plan = FAKE_PLAN.model_copy(update={"summary": "A brand new plan"})
+    fake_ai.return_value = new_plan
     second = client.post(f"/trips/{trip['id']}/generate-itinerary", headers=auth_headers)
 
     # Same row updated, not a second itinerary
     assert second.json()["itinerary_id"] == first.json()["itinerary_id"]
     saved = client.get(f"/trips/{trip['id']}/itinerary", headers=auth_headers)
-    assert saved.json()["itinerary"] == "A brand new plan"
+    assert saved.json()["plan"]["summary"] == "A brand new plan"
 
 
 def test_get_itinerary_before_generating_returns_404(client, auth_headers, trip):
@@ -59,7 +96,7 @@ def test_get_itinerary_before_generating_returns_404(client, auth_headers, trip)
 
 
 def test_empty_ai_response_returns_502(client, auth_headers, trip, fake_ai):
-    fake_ai.return_value = "   "
+    fake_ai.return_value = FAKE_PLAN.model_copy(update={"days": []})
 
     response = client.post(f"/trips/{trip['id']}/generate-itinerary", headers=auth_headers)
 

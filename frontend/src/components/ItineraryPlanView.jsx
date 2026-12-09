@@ -1,0 +1,102 @@
+// Shows a structured itinerary (the JSON "plan" from the backend) as day cards.
+
+const TIME_LABELS = {
+  morning: "🌅 Morning",
+  afternoon: "☀️ Afternoon",
+  evening: "🌙 Evening",
+};
+
+function formatInr(amount) {
+  const value = Number(amount);
+
+  if (!Number.isFinite(value)) return "—";
+
+  return `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+}
+
+function formatDayDate(dateString) {
+  const date = new Date(`${dateString}T00:00:00`);
+
+  if (Number.isNaN(date.getTime())) return dateString;
+
+  return date.toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+}
+
+function ItineraryPlanView({ plan, budget }) {
+  const total = Number(plan.estimated_total_cost_inr);
+  const overBudget = Number.isFinite(Number(budget)) && total > Number(budget);
+
+  return (
+    <div className="plan">
+      <p className="plan-summary">{plan.summary}</p>
+
+      <div className="plan-days">
+        {plan.days.map((day) => (
+          <article className="day-card" key={day.day_number}>
+            <header className="day-card-header">
+              <div>
+                <span className="day-number">Day {day.day_number}</span>
+                <h3>{day.theme}</h3>
+              </div>
+              <span className="day-date">{formatDayDate(day.date)}</span>
+            </header>
+
+            <ul className="activity-list">
+              {day.activities.map((activity, index) => (
+                <li className="activity" key={index}>
+                  <span className="activity-time">
+                    {TIME_LABELS[activity.time_of_day] ?? activity.time_of_day}
+                  </span>
+                  <div className="activity-body">
+                    <strong>{activity.title}</strong>
+                    <span className="activity-place">📍 {activity.place}</span>
+                    <p>{activity.description}</p>
+                  </div>
+                  <span className="activity-cost">
+                    {formatInr(activity.estimated_cost_inr)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <footer className="day-card-footer">
+              Day total:{" "}
+              <strong>{formatInr(day.estimated_day_cost_inr)}</strong>
+            </footer>
+          </article>
+        ))}
+      </div>
+
+      <section className={`plan-budget ${overBudget ? "over" : ""}`}>
+        <div>
+          <span className="detail-label">Estimated total</span>
+          <strong className="plan-total">{formatInr(total)}</strong>
+          {Number.isFinite(Number(budget)) && (
+            <span className="plan-budget-of">
+              {" "}
+              of {formatInr(budget)} budget
+            </span>
+          )}
+        </div>
+        <p>{plan.budget_notes}</p>
+      </section>
+
+      {plan.tips.length > 0 && (
+        <section className="plan-tips">
+          <h3>Travel tips</h3>
+          <ul>
+            {plan.tips.map((tip, index) => (
+              <li key={index}>{tip}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+export default ItineraryPlanView;
