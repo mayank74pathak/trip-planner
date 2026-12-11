@@ -64,8 +64,19 @@ function ItineraryPlanView({ plan, budget }) {
             </ul>
 
             <footer className="day-card-footer">
-              Day total:{" "}
-              <strong>{formatInr(day.estimated_day_cost_inr)}</strong>
+              {/* Older plans don't have these two fields, so only show them when present */}
+              {day.accommodation_cost_inr != null && (
+                <span>🏨 Stay: {formatInr(day.accommodation_cost_inr)}</span>
+              )}
+              {day.transport_cost_inr != null && (
+                <span>
+                  🚕 Getting around: {formatInr(day.transport_cost_inr)}
+                </span>
+              )}
+              <span>
+                Day total:{" "}
+                <strong>{formatInr(day.estimated_day_cost_inr)}</strong>
+              </span>
             </footer>
           </article>
         ))}

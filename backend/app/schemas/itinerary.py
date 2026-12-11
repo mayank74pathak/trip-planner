@@ -19,7 +19,10 @@ class Activity(BaseModel):
     place: str = Field(description="Name of the real place where it happens")
     description: str = Field(description="One or two sentences on what to do there")
     estimated_cost_inr: float = Field(
-        description="Estimated cost for the whole group in INR (0 if free)"
+           description=(
+            "Cost of this activity only, for the whole group in INR: entry fees, food, "
+            "rides or tours. Do NOT include the hotel or getting around (0 if free)"
+        )
     )
 
 
@@ -28,8 +31,20 @@ class DayPlan(BaseModel):
     date: str = Field(description="The date of this day, in YYYY-MM-DD format")
     theme: str = Field(description="A few words describing the day, e.g. 'Old Goa heritage'")
     activities: list[Activity]
+    accommodation_cost_inr: float = Field(
+        description=(
+            "Cost of the place to stay for the night after this day, for the whole group "
+            "in INR (0 if there is no overnight stay, e.g. the last day)"
+        )
+    )
+    transport_cost_inr: float = Field(
+        description="Cost of getting around on this day (taxis, scooter, transfers) in INR"
+    )
     estimated_day_cost_inr: float = Field(
-        description="Total estimated cost of this day for the whole group in INR"
+        description=(
+            "Total for this day in INR: the sum of the activity costs plus "
+            "accommodation_cost_inr plus transport_cost_inr"
+        )
     )
 
 

@@ -26,6 +26,7 @@ def test_prompt_lists_every_date_and_the_budget():
     assert "3 days" in prompt
     assert "2027-01-01, 2027-01-02, 2027-01-03" in prompt
     assert "INR 30,000" in prompt
+    assert "accommodation_cost_inr" in prompt  # NEW: the prompt explains where the hotel cost goes
 
 
 def test_schema_is_accepted_by_openai_strict_mode():
@@ -42,5 +43,7 @@ def test_plan_to_text_contains_days_places_and_total():
 
     assert "Day 1 (2027-01-01): North Goa beaches" in text
     assert "Morning: Swim at Baga Beach (Baga Beach), INR 0" in text
-    assert "Estimated total: INR 2,500" in text
+    assert "Stay: INR 3,000" in text  # NEW
+    assert "Getting around: INR 500" in text  # NEW
+    assert "Estimated total: INR 6,000" in text  # CHANGED: was INR 2,500
     assert "Carry sunscreen." in text

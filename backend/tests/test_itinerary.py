@@ -33,10 +33,13 @@ FAKE_PLAN = ItineraryPlan(
                     estimated_cost_inr=2500,
                 ),
             ],
-            estimated_day_cost_inr=2500,
+            accommodation_cost_inr=3000,
+            transport_cost_inr=500,
+            estimated_day_cost_inr=6000,
+        
         ),
     ],
-    estimated_total_cost_inr=2500,
+    estimated_total_cost_inr=6000,
     budget_notes="Well within budget.",
     tips=["Carry sunscreen."],
 )

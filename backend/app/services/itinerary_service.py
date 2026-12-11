@@ -37,8 +37,11 @@ Requirements:
 2. Give each day morning, afternoon and evening activities.
 3. Suggest real attractions, food and activities at {destination}.
 4. All costs are estimates in INR for the whole group of {travelers}.
-   Each day's cost must equal the sum of its activities, and the total must
-   equal the sum of the days.
+   - An activity's cost is only that activity (entry fees, food, rides or tours).
+   - Put the place to stay in accommodation_cost_inr (one night per day,
+     except the last day) and getting around in transport_cost_inr.
+   - Each day's total = its activity costs + accommodation + transport,
+     and the trip total = the sum of the day totals.
 5. Keep the estimated total within the budget. If that is not realistic,
    say so in budget_notes.
 6. Do not invent confirmed hotel bookings, ticket availability or live prices.
