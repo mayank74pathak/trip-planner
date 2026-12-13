@@ -146,11 +146,14 @@ def save_results(results: list[CaseResult], model: str, report: str) -> Path:
     """Save the report and every itinerary, so runs can be compared later."""
     RESULTS_DIR.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y-%m-%d_%H-%M")
-    base = RESULTS_DIR / f"{stamp}_{model}"
-    base.with_suffix(".txt").write_text(report + "\n", encoding="utf-8")
+    name = f"{stamp}_{model}"  # e.g. 2026-12-13_17-13_gpt-6.1-terra
+    # Add the extension as text: with_suffix() would treat ".1-terra" as an extension
+    txt_path = RESULTS_DIR / f"{name}.txt"
+    json_path = RESULTS_DIR / f"{name}.json"
+    txt_path.write_text(report + "\n", encoding="utf-8")
     data = {"model": model, "results": [asdict(result) for result in results]}
-    base.with_suffix(".json").write_text(json.dumps(data, indent=2), encoding="utf-8")
-    return base
+    json_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    return txt_path
 
 
 def main() -> None:
@@ -177,7 +180,7 @@ def main() -> None:
     print()
     print(report)
     saved = save_results(results, args.model, report)
-    print(f"\nSaved: {saved.with_suffix('.txt')} and .json")
+    print(f"\nSaved: {saved} and the .json next to it")
 
 
 if __name__ == "__main__":

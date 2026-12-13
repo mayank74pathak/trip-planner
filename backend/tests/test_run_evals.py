@@ -59,3 +59,10 @@ def test_pass_rates_and_report(monkeypatch):
     assert "Errors (no itinerary): 1" in report
     assert "goa-3d-tiny: within budget: total 12,600 is over the 2,000 budget" in report
     assert "broken: ERROR RuntimeError: model refused" in report
+def test_save_results_keeps_dots_in_model_name(monkeypatch, tmp_path):
+    monkeypatch.setattr(run_evals, "RESULTS_DIR", tmp_path)  # write to a temp folder, not evals/results
+
+    saved = run_evals.save_results([], "gpt-6.1-terra", "report")
+
+    assert saved.name.endswith("_gpt-6.1-terra.txt")
+    assert (tmp_path / saved.name.replace(".txt", ".json")).exists()

@@ -1,0 +1,47 @@
+Eval report: 30 trips, model gpt-6.1-terra
+
+Itineraries passing every check: 27/30 (90.0%)
+Errors (no itinerary): 0
+Average time per trip: 32s
+
+check                                        pass rate   passed
+------------------------------------------------------------------
+covers every day                                100.0%   30/30
+dates correct and in order                      100.0%   30/30
+morning, afternoon and evening every day        100.0%   30/30
+day costs add up                                 96.7%   29/30
+trip total adds up                               96.7%   29/30
+within budget                                    93.3%   28/30
+stay cost every night except the last           100.0%   30/30
+no negative costs                               100.0%   30/30
+
+By tag (itineraries passing every check):
+  ambiguous             100.0%   1/1
+  big-group              50.0%   1/2
+  budget                100.0%   1/1
+  edge                   81.8%   9/11
+  group                 100.0%   5/5
+  huge-budget           100.0%   1/1
+  islands                 0.0%   0/1
+  known-city             80.0%   8/10
+  long-trip             100.0%   1/1
+  luxury                100.0%   1/1
+  max-length            100.0%   1/1
+  max-travelers         100.0%   1/1
+  metro                 100.0%   2/2
+  mountains             100.0%   3/3
+  normal                 94.7%   18/19
+  one-day               100.0%   3/3
+  region                100.0%   2/2
+  remote                100.0%   1/1
+  small-town            100.0%   1/1
+  solo                  100.0%   5/5
+  soon                  100.0%   1/1
+  tiny-budget             0.0%   0/2
+  unknown-city           95.0%   19/20
+
+Failures:
+  goa-3d-tiny-budget: within budget: total 3,400 is over the 2,000 budget
+  andaman-5d-couple: day costs add up: day 3 says 8,800, but its parts add up to 16,000
+  andaman-5d-couple: trip total adds up: total says 63,300, but the days add up to 56,100
+  jaipur-2d-big-group-tiny-budget: within budget: total 15,000 is over the 10,000 budget
