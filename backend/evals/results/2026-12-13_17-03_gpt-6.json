@@ -1,0 +1,479 @@
+{
+  "model": "gpt-6.1-terra",
+  "results": [
+    {
+      "case_id": "goa-3d-couple-mid",
+      "tags": [
+        "normal",
+        "known-city"
+      ],
+      "seconds": 32.559435332997964,
+      "error": null,
+      "checks": [
+        {
+          "name": "covers every day",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "dates correct and in order",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "morning, afternoon and evening every day",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "day costs add up",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "trip total adds up",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "within budget",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "stay cost every night except the last",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no negative costs",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "plan": {
+        "summary": "Spend three days exploring North Goa\u2019s beaches, Fort Aguada and the heritage areas of Panaji and Old Goa. Base yourselves at a guesthouse in Candolim for two nights; no accommodation or tickets have been booked.",
+        "days": [
+          {
+            "day_number": 1,
+            "date": "2027-01-12",
+            "theme": "Fort and North Goa beaches",
+            "activities": [
+              {
+                "time_of_day": "morning",
+                "title": "Breakfast and Fort Aguada",
+                "place": "Fort Aguada",
+                "description": "Have breakfast in Candolim, then explore the fort and its coastal views. The estimate includes a small allowance for entry.",
+                "estimated_cost_inr": 600.0
+              },
+              {
+                "time_of_day": "afternoon",
+                "title": "Lunch and beach time",
+                "place": "Baga Beach",
+                "description": "Have lunch at a beach shack and spend the afternoon walking or relaxing on the sand.",
+                "estimated_cost_inr": 800.0
+              },
+              {
+                "time_of_day": "evening",
+                "title": "Goan dinner",
+                "place": "Candolim",
+                "description": "Return towards your guesthouse for dinner; try Goan fish curry or a vegetarian local dish.",
+                "estimated_cost_inr": 800.0
+              }
+            ],
+            "accommodation_cost_inr": 3000.0,
+            "transport_cost_inr": 1500.0,
+            "estimated_day_cost_inr": 6700.0
+          },
+          {
+            "day_number": 2,
+            "date": "2027-01-13",
+            "theme": "Old Goa and Fontainhas heritage",
+            "activities": [
+              {
+                "time_of_day": "morning",
+                "title": "Breakfast and Old Goa churches",
+                "place": "Basilica of Bom Jesus",
+                "description": "Have breakfast before visiting the Basilica and nearby Se Cathedral. Dress respectfully at the churches.",
+                "estimated_cost_inr": 400.0
+              },
+              {
+                "time_of_day": "afternoon",
+                "title": "Museum and lunch",
+                "place": "Museum of Christian Art",
+                "description": "Visit the museum in Old Goa and have lunch nearby. The estimate includes an allowance for admission and lunch.",
+                "estimated_cost_inr": 1300.0
+              },
+              {
+                "time_of_day": "evening",
+                "title": "Fontainhas walk and dinner",
+                "place": "Fontainhas",
+                "description": "Walk through Panaji\u2019s colourful Latin Quarter, then enjoy dinner at a local restaurant.",
+                "estimated_cost_inr": 800.0
+              }
+            ],
+            "accommodation_cost_inr": 3000.0,
+            "transport_cost_inr": 1500.0,
+            "estimated_day_cost_inr": 7000.0
+          },
+          {
+            "day_number": 3,
+            "date": "2027-01-14",
+            "theme": "A relaxed Candolim departure",
+            "activities": [
+              {
+                "time_of_day": "morning",
+                "title": "Breakfast and beach walk",
+                "place": "Candolim Beach",
+                "description": "Have breakfast and take a leisurely walk along the beach before checking out.",
+                "estimated_cost_inr": 400.0
+              },
+              {
+                "time_of_day": "afternoon",
+                "title": "Lunch by the sea",
+                "place": "Candolim Beach",
+                "description": "Enjoy a beach-shack lunch and refreshments, with time to relax before departure.",
+                "estimated_cost_inr": 1300.0
+              },
+              {
+                "time_of_day": "evening",
+                "title": "Sunset and farewell dinner",
+                "place": "Candolim",
+                "description": "Watch the sunset and have an early dinner, if your departure time permits.",
+                "estimated_cost_inr": 800.0
+              }
+            ],
+            "accommodation_cost_inr": 0.0,
+            "transport_cost_inr": 1500.0,
+            "estimated_day_cost_inr": 4000.0
+          }
+        ],
+        "estimated_total_cost_inr": 17700.0,
+        "budget_notes": "The estimate is for two people and leaves INR 12,300 of the INR 30,000 budget. It assumes a shared guesthouse room at INR 3,000 per night, meals and modest entry allowances, plus INR 1,500 per day for local transport. Long-distance travel to Goa and airport or station transfers are excluded; prices and availability may vary.",
+        "tips": [
+          "Confirm guesthouse rates, attraction opening hours and admission charges before booking or visiting.",
+          "The transport allowance is most practical with a rental scooter and fuel; both riders should wear helmets, and the driver should have a valid licence. Taxis may cost more.",
+          "Carry water, sunscreen and some cash, and allow extra travel time on the Old Goa day.",
+          "Adjust the final evening around your departure time and budget separately for your onward transfer."
+        ]
+      }
+    },
+    {
+      "case_id": "manali-5d-friends",
+      "tags": [
+        "normal",
+        "unknown-city",
+        "mountains"
+      ],
+      "seconds": 41.9971668750004,
+      "error": null,
+      "checks": [
+        {
+          "name": "covers every day",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "dates correct and in order",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "morning, afternoon and evening every day",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "day costs add up",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "trip total adds up",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "within budget",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "stay cost every night except the last",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no negative costs",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "plan": {
+        "summary": "Spend five winter days exploring Manali\u2019s temples, markets and mountain scenery, with excursions to Solang Valley and Naggar. The plan assumes four nights in a room for three and uses private local transport where practical.",
+        "days": [
+          {
+            "day_number": 1,
+            "date": "2027-01-22",
+            "theme": "Arrival and central Manali",
+            "activities": [
+              {
+                "time_of_day": "morning",
+                "title": "Breakfast and settle in",
+                "place": "Mall Road, Manali",
+                "description": "After arrival, have breakfast at a local caf\u00e9 and leave your bags at your accommodation.",
+                "estimated_cost_inr": 600.0
+              },
+              {
+                "time_of_day": "afternoon",
+                "title": "Monastery and lunch",
+                "place": "Himalayan Nyingmapa Buddhist Temple",
+                "description": "Visit the monastery near Mall Road, then have lunch nearby.",
+                "estimated_cost_inr": 900.0
+              },
+              {
+                "time_of_day": "evening",
+                "title": "Mall Road dinner",
+                "place": "Mall Road, Manali",
+                "description": "Walk around the market and try a Himachali or Tibetan dinner.",
+                "estimated_cost_inr": 900.0
+              }
+            ],
+            "accommodation_cost_inr": 3000.0,
+            "transport_cost_inr": 1000.0,
+            "estimated_day_cost_inr": 6400.0
+          },
+          {
+            "day_number": 2,
+            "date": "2027-01-23",
+            "theme": "Temples and Old Manali",
+            "activities": [
+              {
+                "time_of_day": "morning",
+                "title": "Hadimba temple and breakfast",
+                "place": "Hadimba Devi Temple",
+                "description": "Have breakfast, then visit the temple and its surrounding cedar forest.",
+                "estimated_cost_inr": 600.0
+              },
+              {
+                "time_of_day": "afternoon",
+                "title": "Museum and lunch",
+                "place": "Museum of Himachal Culture and Folk Art",
+                "description": "Explore the small museum near the temple, allowing for an estimated entry fee, then have lunch.",
+                "estimated_cost_inr": 1100.0
+              },
+              {
+                "time_of_day": "evening",
+                "title": "Old Manali caf\u00e9 dinner",
+                "place": "Old Manali",
+                "description": "Explore the lanes and enjoy dinner at a caf\u00e9; check winter opening hours locally.",
+                "estimated_cost_inr": 900.0
+              }
+            ],
+            "accommodation_cost_inr": 3000.0,
+            "transport_cost_inr": 1200.0,
+            "estimated_day_cost_inr": 6800.0
+          },
+          {
+            "day_number": 3,
+            "date": "2027-01-24",
+            "theme": "Solang Valley snow day",
+            "activities": [
+              {
+                "time_of_day": "morning",
+                "title": "Breakfast before the valley",
+                "place": "Manali",
+                "description": "Have breakfast and check road and weather conditions before setting out.",
+                "estimated_cost_inr": 600.0
+              },
+              {
+                "time_of_day": "afternoon",
+                "title": "Solang Valley outing",
+                "place": "Solang Valley",
+                "description": "Enjoy the mountain views and have lunch. The estimate includes an allowance for an optional snow activity or equipment rental if conditions permit.",
+                "estimated_cost_inr": 3500.0
+              },
+              {
+                "time_of_day": "evening",
+                "title": "Dinner back in town",
+                "place": "Mall Road, Manali",
+                "description": "Return before dark where possible and have dinner in central Manali.",
+                "estimated_cost_inr": 900.0
+              }
+            ],
+            "accommodation_cost_inr": 3000.0,
+            "transport_cost_inr": 3500.0,
+            "estimated_day_cost_inr": 11500.0
+          },
+          {
+            "day_number": 4,
+            "date": "2027-01-25",
+            "theme": "Naggar heritage excursion",
+            "activities": [
+              {
+                "time_of_day": "morning",
+                "title": "Breakfast and village walk",
+                "place": "Naggar",
+                "description": "Have breakfast before leaving Manali, then explore Naggar\u2019s village lanes.",
+                "estimated_cost_inr": 600.0
+              },
+              {
+                "time_of_day": "afternoon",
+                "title": "Naggar Castle and lunch",
+                "place": "Naggar Castle",
+                "description": "Visit the historic castle and have lunch nearby. The estimate allows for entry fees; check access locally.",
+                "estimated_cost_inr": 1400.0
+              },
+              {
+                "time_of_day": "evening",
+                "title": "Return to Manali for dinner",
+                "place": "Mall Road, Manali",
+                "description": "Head back to town and try a local dinner such as siddu or thukpa.",
+                "estimated_cost_inr": 900.0
+              }
+            ],
+            "accommodation_cost_inr": 3000.0,
+            "transport_cost_inr": 2500.0,
+            "estimated_day_cost_inr": 8400.0
+          },
+          {
+            "day_number": 5,
+            "date": "2027-01-26",
+            "theme": "Vashisht and departure",
+            "activities": [
+              {
+                "time_of_day": "morning",
+                "title": "Breakfast and Vashisht temple",
+                "place": "Vashisht Temple",
+                "description": "Have breakfast, check out and visit the village temple. Keep the visit flexible if roads are icy.",
+                "estimated_cost_inr": 600.0
+              },
+              {
+                "time_of_day": "afternoon",
+                "title": "Lunch and market browsing",
+                "place": "Mall Road, Manali",
+                "description": "Return for lunch and browse the shops; the estimate includes a small souvenir allowance.",
+                "estimated_cost_inr": 1100.0
+              },
+              {
+                "time_of_day": "evening",
+                "title": "Early dinner and departure",
+                "place": "Mall Road, Manali",
+                "description": "Have an early dinner and collect any last-minute souvenirs before departing.",
+                "estimated_cost_inr": 1900.0
+              }
+            ],
+            "accommodation_cost_inr": 0.0,
+            "transport_cost_inr": 1300.0,
+            "estimated_day_cost_inr": 4900.0
+          }
+        ],
+        "estimated_total_cost_inr": 38000.0,
+        "budget_notes": "The estimated group total is \u20b938,000, leaving \u20b97,000 of the \u20b945,000 budget as a buffer. It assumes \u20b912,000 for four nights, \u20b99,500 for local transport, \u20b912,000 for meals and \u20b94,500 for entries, optional activities, rentals and souvenirs. Travel to and from Manali is excluded; include it from the buffer or budget separately. Prices, room availability and winter transport costs are not confirmed.",
+        "tips": [
+          "Confirm that the room accommodates three people and check heating, hot water and any extra-bed charges.",
+          "Snow, ice or road closures can disrupt Solang and Naggar trips; use a local sightseeing day as a fallback.",
+          "Agree on taxi rates, waiting time and any parking charges before setting out.",
+          "Carry warm layers and shoes with good grip, and check attraction hours locally.",
+          "The final day assumes an evening departure; move or omit dinner if you leave earlier."
+        ]
+      }
+    },
+    {
+      "case_id": "delhi-1d-solo",
+      "tags": [
+        "edge",
+        "known-city",
+        "one-day",
+        "solo"
+      ],
+      "seconds": 19.487386790999153,
+      "error": null,
+      "checks": [
+        {
+          "name": "covers every day",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "dates correct and in order",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "morning, afternoon and evening every day",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "day costs add up",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "trip total adds up",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "within budget",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "stay cost every night except the last",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no negative costs",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "plan": {
+        "summary": "Spend the day exploring Delhi\u2019s Mughal architecture and landmarks, with meals at local eateries. The plan assumes a day trip with no overnight stay.",
+        "days": [
+          {
+            "day_number": 1,
+            "date": "2026-12-23",
+            "theme": "Delhi monuments and local food",
+            "activities": [
+              {
+                "time_of_day": "morning",
+                "title": "Qutub Minar and breakfast",
+                "place": "Qutub Minar",
+                "description": "Have breakfast near Qutub Minar Metro station, then explore the historic Qutub complex. Allow around two hours for the monument.",
+                "estimated_cost_inr": 300.0
+              },
+              {
+                "time_of_day": "afternoon",
+                "title": "Humayun\u2019s Tomb and lunch",
+                "place": "Humayun\u2019s Tomb",
+                "description": "Have lunch at a local eatery in Nizamuddin, then visit the tomb and its gardens.",
+                "estimated_cost_inr": 400.0
+              },
+              {
+                "time_of_day": "evening",
+                "title": "India Gate and dinner",
+                "place": "India Gate",
+                "description": "Walk around India Gate and enjoy the evening atmosphere, then have dinner at a nearby casual eatery.",
+                "estimated_cost_inr": 300.0
+              }
+            ],
+            "accommodation_cost_inr": 0.0,
+            "transport_cost_inr": 400.0,
+            "estimated_day_cost_inr": 1400.0
+          }
+        ],
+        "estimated_total_cost_inr": 1400.0,
+        "budget_notes": "The estimated \u20b91,400 total is \u20b91,600 under budget. It assumes approximately \u20b9800 for meals, \u20b9200 for monument entry at Indian visitor rates, and \u20b9400 for metro and short auto-rickshaw rides. Foreign visitor entry fees may be higher. No hotel or travel to or from Delhi is included; prices and availability are not confirmed.",
+        "tips": [
+          "Check monument hours and current ticket prices before visiting; allow time for security checks.",
+          "Delhi can be cold and hazy in December. Carry a warm layer and check the air-quality forecast.",
+          "Use the Delhi Metro where practical and agree on auto-rickshaw fares before starting."
+        ]
+      }
+    }
+  ]
+}

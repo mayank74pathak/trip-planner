@@ -58,11 +58,12 @@ async def generate_itinerary(
     end_date: date,
     travelers: int,
     budget: float,
+    model: str | None = None, 
 ) -> ItineraryPlan:
     prompt = build_prompt(destination, start_date, end_date, travelers, budget)
 
     return await generate_with_mcp(
         prompt=prompt,
-        model=config.OPENAI_MODEL,
+        model=model or config.OPENAI_MODEL, 
         output_type=ItineraryPlan,
     )
