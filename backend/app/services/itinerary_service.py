@@ -1,3 +1,4 @@
+import logging
 from datetime import date, timedelta
 
 from app import config
@@ -6,6 +7,8 @@ from app.services.mcp_client_service import generate_with_mcp
 
 # Bump this whenever the prompt changes, so every eval report says which prompt it measured
 PROMPT_VERSION = "v2"
+
+logger = logging.getLogger(__name__)
 
 
 def trip_dates(start_date: date, end_date: date) -> list[date]:
@@ -62,6 +65,36 @@ Requirements:
 """
 
 
+def recompute_totals(plan: ItineraryPlan) -> ItineraryPlan:
+    """Recalculate every day total and the trip total from their parts.
+
+    Language models are unreliable at arithmetic, so the model only estimates
+    the individual costs and the code does the adding up. Any number the model
+    got wrong is logged, so you can see how often it happens.
+    """
+    days = []
+    for day in plan.days:
+        day_total = (
+            sum(activity.estimated_cost_inr for activity in day.activities)
+            + day.accommodation_cost_inr
+            + day.transport_cost_inr
+        )
+        if day_total != day.estimated_day_cost_inr:
+            logger.warning(
+                "Corrected day %s total: model said %s, parts add up to %s",
+                day.day_number, day.estimated_day_cost_inr, day_total,
+            )
+        days.append(day.model_copy(update={"estimated_day_cost_inr": day_total}))
+
+    trip_total = sum(day.estimated_day_cost_inr for day in days)
+    if trip_total != plan.estimated_total_cost_inr:
+        logger.warning(
+            "Corrected trip total: model said %s, days add up to %s",
+            plan.estimated_total_cost_inr, trip_total,
+        )
+    return plan.model_copy(update={"days": days, "estimated_total_cost_inr": trip_total})
+
+
 async def generate_itinerary(
     destination: str,
     start_date: date,
@@ -72,8 +105,9 @@ async def generate_itinerary(
 ) -> ItineraryPlan:
     prompt = build_prompt(destination, start_date, end_date, travelers, budget)
 
-    return await generate_with_mcp(
+    plan = await generate_with_mcp(
         prompt=prompt,
         model=model or config.OPENAI_MODEL,
         output_type=ItineraryPlan,
     )
+    return recompute_totals(plan)
