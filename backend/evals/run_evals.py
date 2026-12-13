@@ -20,7 +20,7 @@ from datetime import datetime
 from pathlib import Path
 
 from app import config
-from app.services.itinerary_service import generate_itinerary
+from app.services.itinerary_service import PROMPT_VERSION, generate_itinerary
 from evals.dataset import EvalCase, load_cases
 from evals.graders import CheckResult, grade
 
@@ -106,7 +106,7 @@ def format_report(results: list[CaseResult], model: str) -> str:
     average_seconds = sum(r.seconds for r in results) / total if total else 0
 
     lines = [
-        f"Eval report: {total} trips, model {model}",
+        f"Eval report: {total} trips, model {model}, prompt {PROMPT_VERSION}",
         "",
         f"Itineraries passing every check: {fully_passed}/{total} ({percent(fully_passed, total).strip()})",
         f"Errors (no itinerary): {len(errors)}",

@@ -27,7 +27,12 @@ def test_prompt_lists_every_date_and_the_budget():
     assert "2027-01-01, 2027-01-02, 2027-01-03" in prompt
     assert "INR 30,000" in prompt
     assert "accommodation_cost_inr" in prompt  # NEW: the prompt explains where the hotel cost goes
+def test_prompt_makes_the_budget_a_hard_limit():
+    # Goa, 3 days, 2 travelers, INR 2,000: about INR 333 per person per day
+    prompt = build_prompt("Goa", date(2027, 1, 1), date(2027, 1, 3), 2, 2000)
 
+    assert "MUST NOT be more than INR 2,000" in prompt
+    assert "about INR 333 per person per day" in prompt
 
 def test_schema_is_accepted_by_openai_strict_mode():
     # OpenAI's strict JSON mode needs every field to be required.

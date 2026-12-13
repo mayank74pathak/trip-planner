@@ -4,6 +4,9 @@ from app import config
 from app.schemas.itinerary import ItineraryPlan
 from app.services.mcp_client_service import generate_with_mcp
 
+# Bump this whenever the prompt changes, so every eval report says which prompt it measured
+PROMPT_VERSION = "v2"
+
 
 def trip_dates(start_date: date, end_date: date) -> list[date]:
     """Every date of the trip, from start to end (both included)."""
@@ -20,6 +23,7 @@ def build_prompt(
 ) -> str:
     dates = trip_dates(start_date, end_date)
     date_list = ", ".join(d.isoformat() for d in dates)
+    per_person_per_day = budget / travelers / len(dates)
 
     return f"""
 You are an experienced travel planner.
@@ -30,6 +34,7 @@ Destination: {destination}
 Dates: {start_date.isoformat()} to {end_date.isoformat()} ({len(dates)} days: {date_list})
 Travelers: {travelers}
 Total budget: INR {budget:,.0f} for the whole group
+(about INR {per_person_per_day:,.0f} per person per day)
 
 Requirements:
 1. Create exactly one day entry for each of the {len(dates)} dates above, in order,
@@ -42,8 +47,13 @@ Requirements:
      except the last day) and getting around in transport_cost_inr.
    - Each day's total = its activity costs + accommodation + transport,
      and the trip total = the sum of the day totals.
-5. Keep the estimated total within the budget. If that is not realistic,
-   say so in budget_notes.
+5. The trip total MUST NOT be more than INR {budget:,.0f}. This is a hard limit.
+   - If the budget is tight, use the cheapest realistic options: free sights
+     (beaches, temples, markets, walks), street food, hostels or dormitories,
+     and public buses or shared transport.
+   - If the plan would go over the budget, replace items with cheaper ones
+     until it fits.
+   - In budget_notes, explain how the plan stays within the budget.
 6. Do not invent confirmed hotel bookings, ticket availability or live prices.
 7. Use the search_attractions tool when useful.
 8. Use estimate_trip_cost when suitable cost assumptions are available.
@@ -58,12 +68,12 @@ async def generate_itinerary(
     end_date: date,
     travelers: int,
     budget: float,
-    model: str | None = None, 
+    model: str | None = None,
 ) -> ItineraryPlan:
     prompt = build_prompt(destination, start_date, end_date, travelers, budget)
 
     return await generate_with_mcp(
         prompt=prompt,
-        model=model or config.OPENAI_MODEL, 
+        model=model or config.OPENAI_MODEL,
         output_type=ItineraryPlan,
     )

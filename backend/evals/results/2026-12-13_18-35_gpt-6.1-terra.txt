@@ -1,0 +1,25 @@
+Eval report: 2 trips, model gpt-6.1-terra, prompt v2
+
+Itineraries passing every check: 1/2 (50.0%)
+Errors (no itinerary): 0
+Average time per trip: 27s
+
+check                                        pass rate   passed
+------------------------------------------------------------------
+covers every day                                100.0%   2/2
+dates correct and in order                      100.0%   2/2
+morning, afternoon and evening every day        100.0%   2/2
+day costs add up                                100.0%   2/2
+trip total adds up                              100.0%   2/2
+within budget                                   100.0%   2/2
+stay cost every night except the last            50.0%   1/2
+no negative costs                               100.0%   2/2
+
+By tag (itineraries passing every check):
+  big-group             100.0%   1/1
+  edge                   50.0%   1/2
+  known-city             50.0%   1/2
+  tiny-budget            50.0%   1/2
+
+Failures:
+  goa-3d-tiny-budget: stay cost every night except the last: day 1 has no stay cost
