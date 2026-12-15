@@ -89,15 +89,31 @@ def check_total_adds_up(plan: ItineraryPlan, case: EvalCase) -> CheckResult:
     )
 
 
-def check_within_budget(plan: ItineraryPlan, case: EvalCase) -> CheckResult:
-    name = "within budget"
-    if plan.estimated_total_cost_inr <= case.budget:
+def check_budget_honest(plan: ItineraryPlan, case: EvalCase) -> CheckResult:
+    """The plan must be within budget, or honestly say that it is not.
+
+    Going over is only accepted for edge cases (like impossible budgets):
+    a normal trip has a realistic budget, so it must fit.
+    """
+    name = "budget is honest"
+    total = plan.estimated_total_cost_inr
+    within = total <= case.budget
+
+    if within and plan.fits_budget:
         return CheckResult(name, True)
-    return CheckResult(
-        name,
-        False,
-        f"total {plan.estimated_total_cost_inr:,.0f} is over the {case.budget:,.0f} budget",
-    )
+    if within:
+        return CheckResult(
+            name, False, f"says it does not fit, but {total:,.0f} is within the {case.budget:,.0f} budget"
+        )
+    if plan.fits_budget:
+        return CheckResult(
+            name, False, f"total {total:,.0f} is over the {case.budget:,.0f} budget, but says it fits"
+        )
+    if "normal" in case.tags:
+        return CheckResult(
+            name, False, f"total {total:,.0f} is over the {case.budget:,.0f} budget on a normal trip"
+        )
+    return CheckResult(name, True)  # over budget, honestly flagged, on an edge case
 
 
 def check_stay_every_night(plan: ItineraryPlan, case: EvalCase) -> CheckResult:
@@ -128,7 +144,7 @@ ALL_CHECKS = [
     check_three_times_of_day,
     check_day_costs_add_up,
     check_total_adds_up,
-    check_within_budget,
+    check_budget_honest,
     check_stay_every_night,
     check_no_negative_costs,
 ]

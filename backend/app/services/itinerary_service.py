@@ -6,7 +6,7 @@ from app.schemas.itinerary import ItineraryPlan
 from app.services.mcp_client_service import generate_with_mcp
 
 # Bump this whenever the prompt changes, so every eval report says which prompt it measured
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = "v3"
 
 logger = logging.getLogger(__name__)
 
@@ -50,13 +50,17 @@ Requirements:
      except the last day) and getting around in transport_cost_inr.
    - Each day's total = its activity costs + accommodation + transport,
      and the trip total = the sum of the day totals.
-5. The trip total MUST NOT be more than INR {budget:,.0f}. This is a hard limit.
+5. Try hard to keep the trip total within INR {budget:,.0f}.
    - If the budget is tight, use the cheapest realistic options: free sights
      (beaches, temples, markets, walks), street food, hostels or dormitories,
      and public buses or shared transport.
-   - If the plan would go over the budget, replace items with cheaper ones
-     until it fits.
-   - In budget_notes, explain how the plan stays within the budget.
+   - Never assume anything free that the traveler did not mention, such as
+     staying with friends or family, or free transport.
+   - If even the cheapest realistic plan costs more than the budget, do not
+     hide it: plan that cheapest realistic trip, set fits_budget to false, and
+     in budget_notes say how much more is needed and why.
+   - Otherwise set fits_budget to true and explain in budget_notes how the
+     plan stays within the budget.
 6. Do not invent confirmed hotel bookings, ticket availability or live prices.
 7. Use the search_attractions tool when useful.
 8. Use estimate_trip_cost when suitable cost assumptions are available.

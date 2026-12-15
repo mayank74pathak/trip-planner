@@ -45,6 +45,7 @@ def good_plan(case: EvalCase = CASE) -> ItineraryPlan:
         summary="A test trip.",
         days=days,
         estimated_total_cost_inr=sum(day.estimated_day_cost_inr for day in days),
+        fits_budget=True,
         budget_notes="Fine.",
         tips=[],
     )
@@ -113,10 +114,33 @@ def test_total_that_does_not_add_up_is_caught():
     assert "trip total adds up" in failed(plan)
 
 
-def test_over_budget_is_caught():
-    tight = EvalCase(id="tight", destination="Goa", start_in_days=30, days=3,
-                     travelers=2, budget=5000)
-    assert "within budget" in failed(good_plan(tight), tight)
+TIGHT = EvalCase(id="tight", destination="Goa", start_in_days=30, days=3,
+                 travelers=2, budget=5000, tags=["edge"])
+
+
+def over_budget_plan(fits_budget: bool) -> ItineraryPlan:
+    """good_plan costs 12,600, so it is over TIGHT's 5,000 budget."""
+    return good_plan(TIGHT).model_copy(update={"fits_budget": fits_budget})
+
+
+def test_over_budget_that_claims_to_fit_is_caught():
+    assert "says it fits" in failed(over_budget_plan(fits_budget=True), TIGHT)["budget is honest"]
+
+
+def test_over_budget_honestly_flagged_passes_on_edge_case():
+    assert "budget is honest" not in failed(over_budget_plan(fits_budget=False), TIGHT)
+
+
+def test_over_budget_on_normal_trip_is_caught_even_if_flagged():
+    normal = EvalCase(id="normal", destination="Goa", start_in_days=30, days=3,
+                      travelers=2, budget=5000, tags=["normal"])
+    plan = good_plan(normal).model_copy(update={"fits_budget": False})
+    assert "normal trip" in failed(plan, normal)["budget is honest"]
+
+
+def test_false_alarm_is_caught():
+    plan = good_plan().model_copy(update={"fits_budget": False})  # 12,600 of 30,000
+    assert "says it does not fit" in failed(plan)["budget is honest"]
 
 
 def test_missing_stay_cost_is_caught():

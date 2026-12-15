@@ -38,8 +38,8 @@ def test_runner_grades_every_trip_and_records_errors(monkeypatch):
 
     assert by_id["goa-3d"].passed_all
     assert by_id["goa-3d"].plan is not None
-    # good_plan costs 12,600 (5,200 + 5,200 + 2,200), so the 2,000 budget fails "within budget" only
-    assert [c.name for c in by_id["goa-3d-tiny"].checks if not c.passed] == ["within budget"]
+    # good_plan costs 12,600 and says it fits, so the 2,000 budget fails "budget is honest" only
+    assert [c.name for c in by_id["goa-3d-tiny"].checks if not c.passed] == ["budget is honest"]
     # A failed AI call is recorded, not raised
     assert by_id["broken"].error == "RuntimeError: model refused"
     assert not by_id["broken"].passed_all
@@ -52,13 +52,16 @@ def test_pass_rates_and_report(monkeypatch):
 
     rates = pass_rates(results)
     assert rates["covers every day"] == (2, 2)  # the errored trip has no checks
-    assert rates["within budget"] == (1, 2)
+    assert rates["budget is honest"] == (1, 2)
 
     report = format_report(results, "test-model")
     assert "Itineraries passing every check: 1/3" in report
     assert "Errors (no itinerary): 1" in report
-    assert "goa-3d-tiny: within budget: total 12,600 is over the 2,000 budget" in report
+    assert "goa-3d-tiny: budget is honest: total 12,600 is over the 2,000 budget, but says it fits" in report
+    assert "Plans honestly flagged as over budget: 0" in report
     assert "broken: ERROR RuntimeError: model refused" in report
+
+
 def test_save_results_keeps_dots_in_model_name(monkeypatch, tmp_path):
     monkeypatch.setattr(run_evals, "RESULTS_DIR", tmp_path)  # write to a temp folder, not evals/results
 

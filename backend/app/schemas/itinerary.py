@@ -54,5 +54,15 @@ class ItineraryPlan(BaseModel):
     estimated_total_cost_inr: float = Field(
         description="Estimated total cost of the trip for the whole group in INR"
     )
+    estimated_total_cost_inr: float = Field(
+        description="Estimated total cost of the trip for the whole group in INR"
+    )
+    fits_budget: bool = Field(
+        description=(
+            "true if estimated_total_cost_inr is within the budget; false if even the "
+            "cheapest realistic plan costs more than the budget"
+        )
+    )
+    budget_notes: str = Field(description="How the plan fits the budget, and what costs are assumed")
     budget_notes: str = Field(description="How the plan fits the budget, and what costs are assumed")
     tips: list[str] = Field(description="Practical travel tips for this trip")

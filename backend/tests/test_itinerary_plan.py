@@ -26,13 +26,18 @@ def test_prompt_lists_every_date_and_the_budget():
     assert "3 days" in prompt
     assert "2027-01-01, 2027-01-02, 2027-01-03" in prompt
     assert "INR 30,000" in prompt
-    assert "accommodation_cost_inr" in prompt  # NEW: the prompt explains where the hotel cost goes
-def test_prompt_makes_the_budget_a_hard_limit():
+    assert "accommodation_cost_inr" in prompt  # the prompt explains where the hotel cost goes
+
+
+def test_prompt_asks_for_an_honest_budget():
     # Goa, 3 days, 2 travelers, INR 2,000: about INR 333 per person per day
     prompt = build_prompt("Goa", date(2027, 1, 1), date(2027, 1, 3), 2, 2000)
 
-    assert "MUST NOT be more than INR 2,000" in prompt
+    assert "keep the trip total within INR 2,000" in prompt
     assert "about INR 333 per person per day" in prompt
+    assert "Never assume anything free" in prompt
+    assert "set fits_budget to false" in prompt
+
 
 def test_schema_is_accepted_by_openai_strict_mode():
     # OpenAI's strict JSON mode needs every field to be required.
@@ -48,7 +53,14 @@ def test_plan_to_text_contains_days_places_and_total():
 
     assert "Day 1 (2027-01-01): North Goa beaches" in text
     assert "Morning: Swim at Baga Beach (Baga Beach), INR 0" in text
-    assert "Stay: INR 3,000" in text  # NEW
-    assert "Getting around: INR 500" in text  # NEW
-    assert "Estimated total: INR 6,000" in text  # CHANGED: was INR 2,500
+    assert "Stay: INR 3,000" in text
+    assert "Getting around: INR 500" in text
+    assert "Estimated total: INR 6,000" in text
     assert "Carry sunscreen." in text
+    assert "WARNING" not in text  # FAKE_PLAN fits its budget, so no warning
+
+
+def test_plan_to_text_warns_when_over_budget():
+    text = plan_to_text(FAKE_PLAN.model_copy(update={"fits_budget": False}))
+
+    assert "WARNING: this plan costs more than your budget." in text

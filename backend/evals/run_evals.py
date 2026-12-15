@@ -128,6 +128,9 @@ def format_report(results: list[CaseResult], model: str) -> str:
         passed = sum(r.passed_all for r in group)
         lines.append(f"  {tag:<20}{percent(passed, len(group)):>8}   {passed}/{len(group)}")
 
+    flagged = [r.case_id for r in results if r.plan and not r.plan["fits_budget"]]
+    lines += ["", f"Plans honestly flagged as over budget: {len(flagged)}"]
+    lines += [f"  {case_id}" for case_id in flagged]
     failures = [r for r in results if not r.passed_all]
     if failures:
         lines += ["", "Failures:"]
