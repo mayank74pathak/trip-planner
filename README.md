@@ -4,8 +4,6 @@
 
 A full-stack trip planning app. Users sign up, create trips (destination, dates, number of travelers, budget), and generate a day-by-day itinerary with AI. The itinerary is produced by an OpenAI model that can call tools on a separate **MCP (Model Context Protocol) server** to look up attractions and estimate trip costs against the budget.
 
- 
-
 ## Features
 
 - Account registration and login with JWT authentication: 30-minute access tokens, 7-day refresh tokens, and silent token refresh in the frontend
@@ -33,15 +31,15 @@ When a user generates an itinerary, the backend connects to the MCP server, disc
 
 ## Tech stack
 
-| Layer      | Technologies |
-|------------|--------------|
-| Frontend   | React 19, Vite, React Router, Axios |
+| Layer      | Technologies                                                                            |
+| ---------- | --------------------------------------------------------------------------------------- |
+| Frontend   | React 19, Vite, React Router, Axios                                                     |
 | Backend    | FastAPI, SQLAlchemy, PostgreSQL (psycopg), Pydantic, python-jose (JWT), pwdlib (Argon2) |
-| AI         | OpenAI Responses API (default model `gpt-5-mini`), MCP Python SDK |
-| MCP server | `mcp` FastMCP over Streamable HTTP |
-| Database   | PostgreSQL, Alembic migrations |
-| Quality    | pytest (74 tests, mocked LLM), ruff, ESLint, GitHub Actions CI |
-| Running it | Docker Compose (Postgres, MCP server, backend, nginx frontend) |
+| AI         | OpenAI Responses API (default model `gpt-5-mini`), MCP Python SDK                       |
+| MCP server | `mcp` FastMCP over Streamable HTTP                                                      |
+| Database   | PostgreSQL, Alembic migrations                                                          |
+| Quality    | pytest (74 tests, mocked LLM), ruff, ESLint, GitHub Actions CI                          |
+| Running it | Docker Compose (Postgres, MCP server, backend, nginx frontend)                          |
 
 ## Project structure
 
@@ -160,37 +158,37 @@ Linting: `ruff check .` (backend and mcp-server) and `npm run lint` (frontend). 
 
 ## Environment variables
 
-| Variable | Service | Description |
-|----------|---------|-------------|
-| `DATABASE_URL` | Backend | SQLAlchemy connection URL for PostgreSQL |
-| `SECRET_KEY` | Backend | Secret used to sign JWTs |
-| `ALGORITHM` | Backend | JWT algorithm (default `HS256`) |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | Backend | Access token lifetime (default `30`) |
-| `REFRESH_TOKEN_EXPIRE_DAYS` | Backend | Refresh token lifetime (default `7`) |
-| `CORS_ORIGINS` | Backend | Comma-separated frontend URLs allowed to call the API |
-| `OPENAI_API_KEY` | Backend | OpenAI API key |
-| `OPENAI_MODEL` | Backend | Model used for itineraries (default `gpt-5-mini`) |
-| `MCP_SERVER_URL` | Backend | MCP endpoint (default `http://127.0.0.1:8001/mcp`) |
-| `PORT` | MCP server | Port to listen on (default `8001`) |
-| `VITE_API_BASE_URL` | Frontend | Base URL of the backend API |
+| Variable                      | Service    | Description                                           |
+| ----------------------------- | ---------- | ----------------------------------------------------- |
+| `DATABASE_URL`                | Backend    | SQLAlchemy connection URL for PostgreSQL              |
+| `SECRET_KEY`                  | Backend    | Secret used to sign JWTs                              |
+| `ALGORITHM`                   | Backend    | JWT algorithm (default `HS256`)                       |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Backend    | Access token lifetime (default `30`)                  |
+| `REFRESH_TOKEN_EXPIRE_DAYS`   | Backend    | Refresh token lifetime (default `7`)                  |
+| `CORS_ORIGINS`                | Backend    | Comma-separated frontend URLs allowed to call the API |
+| `OPENAI_API_KEY`              | Backend    | OpenAI API key                                        |
+| `OPENAI_MODEL`                | Backend    | Model used for itineraries (default `gpt-5-mini`)     |
+| `MCP_SERVER_URL`              | Backend    | MCP endpoint (default `http://127.0.0.1:8001/mcp`)    |
+| `PORT`                        | MCP server | Port to listen on (default `8001`)                    |
+| `VITE_API_BASE_URL`           | Frontend   | Base URL of the backend API                           |
 
 ## API reference
 
 All `/trips` endpoints need an `Authorization: Bearer <token>` header.
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/auth/register` | Create an account (`name`, `email`, `password`) |
-| `POST` | `/auth/login` | Log in and receive an access token and a refresh token |
-| `POST` | `/auth/refresh` | Exchange a refresh token for a new pair of tokens |
-| `GET` | `/auth/me` | Get the logged-in user |
-| `GET` | `/trips/` | List the current user's trips |
-| `POST` | `/trips/` | Create a trip (`destination`, `start_date`, `end_date`, `travelers`, `budget`) |
-| `GET` | `/trips/{trip_id}` | Get one trip |
-| `PUT` | `/trips/{trip_id}` | Update a trip (any field) |
-| `DELETE` | `/trips/{trip_id}` | Delete a trip and its itinerary |
-| `POST` | `/trips/{trip_id}/generate-itinerary` | Generate (or regenerate) and save the AI itinerary |
-| `GET` | `/trips/{trip_id}/itinerary` | Get the saved itinerary |
+| Method   | Endpoint                              | Description                                                                    |
+| -------- | ------------------------------------- | ------------------------------------------------------------------------------ |
+| `POST`   | `/auth/register`                      | Create an account (`name`, `email`, `password`)                                |
+| `POST`   | `/auth/login`                         | Log in and receive an access token and a refresh token                         |
+| `POST`   | `/auth/refresh`                       | Exchange a refresh token for a new pair of tokens                              |
+| `GET`    | `/auth/me`                            | Get the logged-in user                                                         |
+| `GET`    | `/trips/`                             | List the current user's trips                                                  |
+| `POST`   | `/trips/`                             | Create a trip (`destination`, `start_date`, `end_date`, `travelers`, `budget`) |
+| `GET`    | `/trips/{trip_id}`                    | Get one trip                                                                   |
+| `PUT`    | `/trips/{trip_id}`                    | Update a trip (any field)                                                      |
+| `DELETE` | `/trips/{trip_id}`                    | Delete a trip and its itinerary                                                |
+| `POST`   | `/trips/{trip_id}/generate-itinerary` | Generate (or regenerate) and save the AI itinerary                             |
+| `GET`    | `/trips/{trip_id}/itinerary`          | Get the saved itinerary                                                        |
 
 ## Deployment
 
@@ -200,6 +198,52 @@ The frontend is deployed on Vercel. The MCP server reads the `PORT` Render assig
 
 - Attraction data is a small built-in sample covering Goa, Jaipur and Delhi. Other destinations rely on the model's own knowledge.
 - All costs are estimates. The app does not check live prices, availability or bookings.
+
+## Evaluation
+
+The itinerary generator is measured, not just eyeballed. `backend/evals/` contains:
+
+- **Dataset**: 30 trips in `dataset.jsonl` (19 normal, 11 edge cases: impossible budgets,
+  30-day trips, 50 travelers, unknown towns, ambiguous names)
+- **Graders**: 8 rule-based checks in `graders.py` (every day covered, dates in order,
+  morning/afternoon/evening, costs add up, budget is honest, a stay cost every night,
+  no negative costs)
+- **Runner**: `run_evals.py` calls the real generator (same prompt, MCP tools and model
+  as the app), grades each itinerary and saves a report to `evals/results/`
+
+```bash
+# needs the MCP server running and OPENAI_API_KEY set
+cd backend
+python -m evals.run_evals --limit 3        # quick check
+python -m evals.run_evals --tag edge       # one group
+python -m evals.run_evals                  # all 30 trips (about 6 minutes)
+```
+
+### Results (gpt-6.1-terra, 30 trips; one change at a time)
+
+| Version          | Change                                                         | Passing every check |
+| ---------------- | -------------------------------------------------------------- | ------------------- |
+| v1               | baseline                                                       | 27/30 (90%)         |
+| v2               | prompt: budget as a hard limit                                 | 28/30 (93%)         |
+| v2 + code totals | code computes day and trip totals instead of the model         | 29/30 (97%)         |
+| v3               | `fits_budget` field; prompt allows honest over-budget warnings | 30/30 (100%)        |
+
+What the evals found:
+
+- **Silent overspending**: v1 went over impossible budgets without saying so.
+- **Specification gaming**: with a hard budget limit, the model invented a free stay
+  "with friends" and bent its price estimates to land exactly on the budget. It passed
+  the budget check but was misleading, and was only found by reading the outputs.
+- **Arithmetic errors**: about 1 in 30 itineraries had a wrong total, on a different
+  trip each run. Fixed in code (`recompute_totals`), not in the prompt.
+- **Honest warnings**: v3 returns `fits_budget: false` with how much more is needed;
+  the UI shows a warning. The grader only accepts this for edge cases, so the model
+  can't avoid the budget by flagging every trip.
+
+Notes: each row is a single run, so a difference of one trip is within run-to-run noise.
+v3 also changed the budget check ("within budget" became "budget is honest"), so its
+budget score is not directly comparable with v1 and v2. The checks test structure and
+honesty, not quality: LLM-as-judge and cost-realism checks are planned next.
 
 ## License
 

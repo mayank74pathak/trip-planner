@@ -18,3 +18,6 @@ dist/
 
 # macOS
 .DS_Store
+
+# Eval runs: keep the .txt reports, not the full .json data
+backend/evals/results/*.json

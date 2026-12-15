@@ -33,7 +33,7 @@ services:
       MCP_SERVER_URL: http://mcp:8001/mcp
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in the .env file next to docker-compose.yml}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5-mini}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6.1-terra}
       CORS_ORIGINS: http://localhost:5173
     ports:
       - "8000:8000"

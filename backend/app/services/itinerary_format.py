@@ -22,10 +22,16 @@ def plan_to_text(plan: ItineraryPlan) -> str:
                 f"{format_inr(activity.estimated_cost_inr)}"
             )
             lines.append(f"    {activity.description}")
+        lines.append(f"  Stay: {format_inr(day.accommodation_cost_inr)}")
+        lines.append(f"  Getting around: {format_inr(day.transport_cost_inr)}")
         lines.append(f"  Estimated cost for the day: {format_inr(day.estimated_day_cost_inr)}")
         lines.append("")
 
     lines.append(f"Estimated total: {format_inr(plan.estimated_total_cost_inr)}")
+    lines.append(f"Estimated total: {format_inr(plan.estimated_total_cost_inr)}")
+    if not plan.fits_budget:
+        lines.append("WARNING: this plan costs more than your budget.")
+    lines.append(plan.budget_notes)
     lines.append(plan.budget_notes)
 
     if plan.tips:

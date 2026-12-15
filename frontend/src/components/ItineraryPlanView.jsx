@@ -28,7 +28,11 @@ function formatDayDate(dateString) {
 
 function ItineraryPlanView({ plan, budget }) {
   const total = Number(plan.estimated_total_cost_inr);
-  const overBudget = Number.isFinite(Number(budget)) && total > Number(budget);
+  // Over budget if the AI says so (fits_budget), or if the total is above the budget.
+  // Older plans have no fits_budget, so they only use the second test.
+  const overBudget =
+    plan.fits_budget === false ||
+    (Number.isFinite(Number(budget)) && total > Number(budget));
 
   return (
     <div className="plan">
@@ -64,8 +68,19 @@ function ItineraryPlanView({ plan, budget }) {
             </ul>
 
             <footer className="day-card-footer">
-              Day total:{" "}
-              <strong>{formatInr(day.estimated_day_cost_inr)}</strong>
+              {/* Older plans don't have these two fields, so only show them when present */}
+              {day.accommodation_cost_inr != null && (
+                <span>🏨 Stay: {formatInr(day.accommodation_cost_inr)}</span>
+              )}
+              {day.transport_cost_inr != null && (
+                <span>
+                  🚕 Getting around: {formatInr(day.transport_cost_inr)}
+                </span>
+              )}
+              <span>
+                Day total:{" "}
+                <strong>{formatInr(day.estimated_day_cost_inr)}</strong>
+              </span>
             </footer>
           </article>
         ))}
@@ -82,6 +97,12 @@ function ItineraryPlanView({ plan, budget }) {
             </span>
           )}
         </div>
+        {overBudget && (
+          <p className="plan-warning">
+            ⚠️ This plan costs more than your budget. Read the notes below
+            before booking.
+          </p>
+        )}
         <p>{plan.budget_notes}</p>
       </section>
 
