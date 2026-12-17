@@ -23,7 +23,10 @@ def test_dataset_has_normal_and_edge_cases():
     tags = Counter(tag for case in CASES for tag in case.tags)
     assert tags["normal"] >= 15
     assert tags["edge"] >= 8
-
+def test_dataset_has_international_trips():
+    international = load_cases(tag="international")
+    assert len(international) >= 5
+    assert any("edge" in case.tags for case in international)
 
 @pytest.mark.parametrize("case", CASES, ids=[case.id for case in CASES])
 def test_every_case_is_a_valid_trip(case):
