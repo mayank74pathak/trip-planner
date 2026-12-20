@@ -272,8 +272,9 @@ marked down.
 | v3                                     | 3.7          | 4.3         | 2.9        |
 | v4: budget covers the destination only | 4.0          | 4.1         | **4.4**    |
 
-Full set with prompt v4 (37 trips, 7 international): 36/37 pass every rule check (one
-MCP connection error); judge averages 3.9 / 4.4 / 4.4.
+Full set with prompt v4 (37 trips, 7 international): 37/37 pass every rule check, all
+3 impossible budgets are honestly flagged, and the judge averages 3.8 / 4.4 / 4.4
+(two separate runs gave almost identical averages).
 
 **What the judge caught that rule checks can't:** budget notes contradicting the numbers,
 prices copied across very different places, a museum placed in the wrong city, and
@@ -281,7 +282,7 @@ monument entry fees at foreign-visitor rates. The last two are the motivation fo
 retrieval (RAG) next.
 
 **Reliability:** about 1 in 7 trips hit an MCP connection timeout. Generation now retries
-once, for connection errors only (5 of 6 recovered in the last full run).
+once, for connection errors only: in the final run all 5 timeouts recovered (0 errors).
 
 ## License
 
