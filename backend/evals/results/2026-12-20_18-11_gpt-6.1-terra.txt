@@ -1,0 +1,63 @@
+Eval report: 37 trips, model gpt-6.1-terra, prompt v4
+
+Itineraries passing every check: 36/37 (97.3%)
+Errors (no itinerary): 1
+Average time per trip: 43s
+
+check                                        pass rate   passed
+------------------------------------------------------------------
+covers every day                                100.0%   36/36
+dates correct and in order                      100.0%   36/36
+morning, afternoon and evening every day        100.0%   36/36
+day costs add up                                100.0%   36/36
+trip total adds up                              100.0%   36/36
+budget is honest                                100.0%   36/36
+stay cost every night except the last           100.0%   36/36
+no negative costs                               100.0%   36/36
+
+By tag (itineraries passing every check):
+  ambiguous             100.0%   1/1
+  big-group             100.0%   2/2
+  budget                100.0%   1/1
+  edge                   92.3%   12/13
+  group                 100.0%   8/8
+  huge-budget           100.0%   1/1
+  international          85.7%   6/7
+  islands               100.0%   1/1
+  known-city            100.0%   10/10
+  long-trip             100.0%   1/1
+  luxury                100.0%   1/1
+  max-length            100.0%   1/1
+  max-travelers         100.0%   1/1
+  metro                 100.0%   2/2
+  mountains             100.0%   3/3
+  normal                100.0%   24/24
+  one-day               100.0%   4/4
+  region                100.0%   2/2
+  remote                100.0%   1/1
+  small-town            100.0%   1/1
+  solo                  100.0%   7/7
+  soon                  100.0%   1/1
+  tiny-budget            66.7%   2/3
+  unknown-city           96.3%   26/27
+
+Plans honestly flagged as over budget: 2
+  goa-3d-tiny-budget
+  jaipur-2d-big-group-tiny-budget
+
+Failures:
+  paris-3d-tiny-budget: ERROR BrokenResourceError: 
+
+LLM judge (gpt-6.1-terra, rubric v2): 36 itineraries scored 1-5, higher is better
+  criterion        average
+  cost_realism         3.9
+  feasibility          4.4
+  budget_use           4.4
+
+Lowest judge scores (3 or less):
+  jaipur-4d-family: cost_realism 2/5: Meals, lodging and vehicle allowances are broadly plausible, but several entry estimates appear several times typical Indian adult rates, notably at Hawa Mahal, Amber Fort and Albert Hall.
+  goa-5d-friends-budget: cost_realism 3/5: Meal estimates are broadly plausible, but two double rooms at ₹2,800 a night may be difficult to secure in February. The arrival and departure transport allowances are tight for four, particularly if an airport taxi is needed.
+  hampi-3d-backpacker: cost_realism 3/5: The guesthouse, basic meals and negotiated auto are plausible, though tight. The ₹800 entry allowance looks substantially higher than typical Indian-visitor fees, and the shared-transport estimates may be optimistic.
+  jaipur-4d-family: feasibility 3/5: Bharatiya Lok Kala Mandal is in Udaipur, not Jaipur, so the specified Day 3 puppet-theatre visit is not feasible as written. Day 4 also requires substantial cross-city travel between Patrika Gate and Amber.
+  mumbai-2d-friends: cost_realism 3/5: Meal and hotel estimates are broadly plausible, though the New Year room rate needs confirmation. The ₹3,500 transport allowance looks high for short South Mumbai journeys, especially with the Elephanta ferry priced separately.
+  rajasthan-30d-max-length: cost_realism 3/5: The room, meal and public-transport allowances are broadly plausible for two, but identical activity and local-transport amounts across very different places look copied rather than individually costed. The INR 1,000 breakfast-and-admission allowance may be tight at pricier palaces and forts.
