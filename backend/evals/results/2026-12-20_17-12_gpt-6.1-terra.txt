@@ -1,0 +1,45 @@
+Eval report: 7 trips, model gpt-6.1-terra, prompt v3
+
+Itineraries passing every check: 7/7 (100.0%)
+Errors (no itinerary): 0
+Average time per trip: 39s
+
+check                                        pass rate   passed
+------------------------------------------------------------------
+covers every day                                100.0%   7/7
+dates correct and in order                      100.0%   7/7
+morning, afternoon and evening every day        100.0%   7/7
+day costs add up                                100.0%   7/7
+trip total adds up                              100.0%   7/7
+budget is honest                                100.0%   7/7
+stay cost every night except the last           100.0%   7/7
+no negative costs                               100.0%   7/7
+
+By tag (itineraries passing every check):
+  edge                  100.0%   2/2
+  group                 100.0%   3/3
+  international         100.0%   7/7
+  normal                100.0%   5/5
+  one-day               100.0%   1/1
+  solo                  100.0%   2/2
+  tiny-budget           100.0%   1/1
+  unknown-city          100.0%   7/7
+
+Plans honestly flagged as over budget: 1
+  paris-3d-tiny-budget
+
+LLM judge (gpt-6.1-terra, rubric v2): 7 itineraries scored 1-5, higher is better
+  criterion        average
+  cost_realism         3.7
+  feasibility          4.3
+  budget_use           2.9
+
+Lowest judge scores (3 or less):
+  bangkok-5d-friends: budget_use 2/5: The hostel-based plan leaves over a third of a reasonably generous destination budget unused. The note misleadingly implies international flights must fit within the remainder, although the stated budget excludes travel to and from Bangkok.
+  singapore-3d-couple: budget_use 2/5: The plan spends less than half the destination budget and remains very frugal despite room for more comfortable meals and accommodation. Flights are outside the stated budget, so they do not justify holding back destination spending.
+  dubai-3d-family: budget_use 3/5: The totals and exclusions are clear, but the plan leaves nearly 39% of a generous destination budget unused while relying on modest rooms and mostly free sights. Airport-transfer costs also need checking.
+  hong-kong-4d-solo: budget_use 3/5: The arithmetic and local-cost notes are clear, but a dorm-based plan leaving INR 37,800 unspent is noticeably frugal for the available destination budget. A private room or more comfortable meals could be considered.
+  hong-kong-4d-solo: cost_realism 3/5: The dorm and basic meal estimates are broadly plausible, but meal allowances are copied across all four days, including the pricier airport. The INR 2,000 Lantau transport allowance also looks generous for an MTR-and-bus trip.
+  kathmandu-4d-friends: budget_use 3/5: The totals reconcile and exclusions are clear, but the plan uses budget lodging and consistently inexpensive meals while leaving over a quarter of the destination budget unspent. Some of that margin could provide more comfort or a clearly stated contingency.
+  london-1d-solo: budget_use 3/5: The exclusions and arithmetic are clear, but spending only INR 5,100 of the INR 15,000 destination budget makes the day noticeably frugal. The plan could allow more comfortable meals or a paid experience.
+  singapore-3d-couple: cost_realism 3/5: The hotel and conservatory estimates are plausible, but INR 1,000 for each meal for two is tight, particularly at Satay by the Bay. Transport allowances are somewhat generous for public transit.

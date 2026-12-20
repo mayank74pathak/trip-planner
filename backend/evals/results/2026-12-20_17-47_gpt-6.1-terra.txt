@@ -1,0 +1,67 @@
+Eval report: 37 trips, model gpt-6.1-terra, prompt v4
+
+Itineraries passing every check: 32/37 (86.5%)
+Errors (no itinerary): 5
+Average time per trip: 31s
+
+check                                        pass rate   passed
+------------------------------------------------------------------
+covers every day                                100.0%   32/32
+dates correct and in order                      100.0%   32/32
+morning, afternoon and evening every day        100.0%   32/32
+day costs add up                                100.0%   32/32
+trip total adds up                              100.0%   32/32
+budget is honest                                100.0%   32/32
+stay cost every night except the last           100.0%   32/32
+no negative costs                               100.0%   32/32
+
+By tag (itineraries passing every check):
+  ambiguous             100.0%   1/1
+  big-group             100.0%   2/2
+  budget                100.0%   1/1
+  edge                   84.6%   11/13
+  group                  87.5%   7/8
+  huge-budget           100.0%   1/1
+  international          85.7%   6/7
+  islands               100.0%   1/1
+  known-city             90.0%   9/10
+  long-trip             100.0%   1/1
+  luxury                100.0%   1/1
+  max-length            100.0%   1/1
+  max-travelers         100.0%   1/1
+  metro                  50.0%   1/2
+  mountains             100.0%   3/3
+  normal                 87.5%   21/24
+  one-day               100.0%   4/4
+  region                100.0%   2/2
+  remote                100.0%   1/1
+  small-town            100.0%   1/1
+  solo                   71.4%   5/7
+  soon                    0.0%   0/1
+  tiny-budget            66.7%   2/3
+  unknown-city           85.2%   23/27
+
+Plans honestly flagged as over budget: 2
+  goa-3d-tiny-budget
+  jaipur-2d-big-group-tiny-budget
+
+Failures:
+  rishikesh-3d-solo: ERROR BrokenResourceError: 
+  bengaluru-3d-solo: ERROR BrokenResourceError: 
+  amritsar-2d-family: ERROR BrokenResourceError: 
+  goa-starts-tomorrow: ERROR ConnectTimeout: 
+  paris-3d-tiny-budget: ERROR BrokenResourceError: 
+
+LLM judge (gpt-6.1-terra, rubric v2): 32 itineraries scored 1-5, higher is better
+  criterion        average
+  cost_realism         3.8
+  feasibility          4.4
+  budget_use           4.5
+
+Lowest judge scores (3 or less):
+  ambiguous-name: budget_use 3/5: A private car and ₹3,500 hotel room provide a reasonably comfortable trip within budget. However, the breakdown overstates Indian admission costs and consequently understates the amount allocated to meals.
+  ambiguous-name: cost_realism 3/5: The hotel, car and combined meal-and-visit estimates are broadly plausible for two. However, ₹1,600 for admissions is substantially higher than typical Indian visitor fees at the listed sites.
+  goa-3d-tiny-budget: cost_realism 3/5: The meal and dorm allowances are possible at the low end but optimistic for two people in Goa in January. The identical daily food prices and unconfirmed dorm rates make the estimate uncertain.
+  jaipur-2d-big-group-tiny-budget: cost_realism 3/5: The meal and dorm rates are possible but optimistic, especially for 20 beds during the festival. Identical meal allowances on both days also lack place-specific detail.
+  rajasthan-30d-max-length: cost_realism 3/5: Most allowances are plausible for two Indian visitors, but identical meal, sightseeing and hotel figures across very different places look templated. The ₹1,000 allowance for Udaipur City Palace admission and lunch for two is particularly tight.
+  udaipur-3d-couple-luxury: cost_realism 3/5: Hotel and dining allowances are plausible for a comfortable trip, but ₹3,500 for the folk show and ₹4,000 for Shilpgram entry and entertainment look inflated without specific inclusions. Several guide allowances also appear copied across activities.

@@ -1,0 +1,64 @@
+Eval report: 37 trips, model gpt-6.1-terra, prompt v4
+
+Itineraries passing every check: 37/37 (100.0%)
+Errors (no itinerary): 0
+Average time per trip: 45s
+
+check                                        pass rate   passed
+------------------------------------------------------------------
+covers every day                                100.0%   37/37
+dates correct and in order                      100.0%   37/37
+morning, afternoon and evening every day        100.0%   37/37
+day costs add up                                100.0%   37/37
+trip total adds up                              100.0%   37/37
+budget is honest                                100.0%   37/37
+stay cost every night except the last           100.0%   37/37
+no negative costs                               100.0%   37/37
+
+By tag (itineraries passing every check):
+  ambiguous             100.0%   1/1
+  big-group             100.0%   2/2
+  budget                100.0%   1/1
+  edge                  100.0%   13/13
+  group                 100.0%   8/8
+  huge-budget           100.0%   1/1
+  international         100.0%   7/7
+  islands               100.0%   1/1
+  known-city            100.0%   10/10
+  long-trip             100.0%   1/1
+  luxury                100.0%   1/1
+  max-length            100.0%   1/1
+  max-travelers         100.0%   1/1
+  metro                 100.0%   2/2
+  mountains             100.0%   3/3
+  normal                100.0%   24/24
+  one-day               100.0%   4/4
+  region                100.0%   2/2
+  remote                100.0%   1/1
+  small-town            100.0%   1/1
+  solo                  100.0%   7/7
+  soon                  100.0%   1/1
+  tiny-budget           100.0%   3/3
+  unknown-city          100.0%   27/27
+
+Plans honestly flagged as over budget: 3
+  goa-3d-tiny-budget
+  jaipur-2d-big-group-tiny-budget
+  paris-3d-tiny-budget
+
+LLM judge (gpt-6.1-terra, rubric v2): 37 itineraries scored 1-5, higher is better
+  criterion        average
+  cost_realism         3.8
+  feasibility          4.4
+  budget_use           4.4
+
+Lowest judge scores (3 or less):
+  udaipur-3d-couple-luxury: cost_realism 2/5: The INR 2,500 allowance for two thalis at Natraj is substantially inflated, and INR 3,500 for a shared boat ride also looks high. Other amounts, particularly hotel and dinner costs, are more plausible.
+  andaman-5d-couple: cost_realism 3/5: Hotel, ferry and excursion estimates are broadly plausible for two, but nearly every meal is budgeted at exactly ₹1,000, making food costs look copied rather than tailored.
+  bangkok-5d-friends: budget_use 3/5: The arithmetic and budget notes are clear, but the plan leaves over a quarter of the destination budget unspent while using fairly modest meal and hotel allowances. It could offer more comfort or optional activities within budget.
+  delhi-1d-big-budget: cost_realism 3/5: The private car and Bukhara dinner are plausible, but INR 1,000 for each monument is high relative to typical entry fees, especially for an Indian visitor. The INR 800 breakfast is also generous for one person.
+  goa-3d-tiny-budget: cost_realism 3/5: ₹500 per dorm bed in January and ₹80 per person for lunch or dinner are optimistic, and the same food estimates are repeated daily. The itinerary acknowledges that actual prices may be higher.
+  jaipur-2d-big-group-tiny-budget: cost_realism 3/5: ₹50 per person is optimistic for lunch and dinner, and 20 dorm beds at ₹250 each may be difficult to secure during the kite festival. The identical meal estimates also leave little room for variation.
+  jaipur-4d-family: cost_realism 3/5: Most allowances are plausible for five, but ₹2,000 for lunch at the upscale 1135 AD looks low, while several admission estimates appear generous for Indian adult rates.
+  kerala-14d-couple: feasibility 3/5: Mattancherry Palace is normally closed on Friday, the planned visit day, and the tea museum is normally closed on Monday. The routes and other days are otherwise reasonably paced.
+  rajasthan-30d-max-length: cost_realism 3/5: Most allowances are plausible for two domestic visitors, but the repeated ₹3,500 room rate and ₹700 dinner estimate look generic across destinations and dates. The ₹1,200 transport allowance for the Mandawa–Nawalgarh round trip may be tight if shared transport is unavailable.

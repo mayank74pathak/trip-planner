@@ -245,6 +245,45 @@ v3 also changed the budget check ("within budget" became "budget is honest"), so
 budget score is not directly comparable with v1 and v2. The checks test structure and
 honesty, not quality: LLM-as-judge and cost-realism checks are planned next.
 
+### LLM-as-judge
+
+Once the rule-based checks reached 30/30 they could no longer show improvements, so
+`evals/judge.py` adds an LLM judge. It scores each itinerary from 1 to 5 on **cost
+realism**, **feasibility** and **budget use**, with a written reason first (structured
+output). The judge provider is configurable (`JUDGE_MODEL`, `JUDGE_BASE_URL`,
+`JUDGE_API_KEY`), so a different model family can grade the generator.
+
+```bash
+python -m evals.run_evals --judge                       # rule checks + judge
+python -m evals.judge_agreement show hong-kong-4d-solo  # read a plan without the judge's scores
+python -m evals.judge_agreement compare                 # your scores vs the judge's
+```
+
+**Validating the judge.** I scored itineraries myself, blind, with the same rubric. The
+judge agreed within 1 point on 9 of 9 scores (3 itineraries, a small sample). The
+disagreements led to **rubric v2**: the budget covers costs at the destination only
+(flights excluded), and an honest "over budget" flag on an impossible budget is not
+marked down.
+
+**Results (international trips, rubric v2):**
+
+| Prompt                                 | Cost realism | Feasibility | Budget use |
+| -------------------------------------- | ------------ | ----------- | ---------- |
+| v3                                     | 3.7          | 4.3         | 2.9        |
+| v4: budget covers the destination only | 4.0          | 4.1         | **4.4**    |
+
+Full set with prompt v4 (37 trips, 7 international): 37/37 pass every rule check, all
+3 impossible budgets are honestly flagged, and the judge averages 3.8 / 4.4 / 4.4
+(two separate runs gave almost identical averages).
+
+**What the judge caught that rule checks can't:** budget notes contradicting the numbers,
+prices copied across very different places, a museum placed in the wrong city, and
+monument entry fees at foreign-visitor rates. The last two are the motivation for adding
+retrieval (RAG) next.
+
+**Reliability:** about 1 in 7 trips hit an MCP connection timeout. Generation now retries
+once, for connection errors only: in the final run all 5 timeouts recovered (0 errors).
+
 ## License
 
 [MIT](LICENSE) © 2026 Mayank Pathak

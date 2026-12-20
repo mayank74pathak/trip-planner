@@ -28,11 +28,10 @@ def plan_to_text(plan: ItineraryPlan) -> str:
         lines.append("")
 
     lines.append(f"Estimated total: {format_inr(plan.estimated_total_cost_inr)}")
-    lines.append(f"Estimated total: {format_inr(plan.estimated_total_cost_inr)}")
+   
     if not plan.fits_budget:
         lines.append("WARNING: this plan costs more than your budget.")
-    lines.append(plan.budget_notes)
-    lines.append(plan.budget_notes)
+    lines.append(plan.budget_notes) 
 
     if plan.tips:
         lines.append("")

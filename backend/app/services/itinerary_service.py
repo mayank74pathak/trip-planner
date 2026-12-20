@@ -1,14 +1,22 @@
+import asyncio
 import logging
 from datetime import date, timedelta
+
+import anyio
+import httpx
 
 from app import config
 from app.schemas.itinerary import ItineraryPlan
 from app.services.mcp_client_service import generate_with_mcp
 
 # Bump this whenever the prompt changes, so every eval report says which prompt it measured
-PROMPT_VERSION = "v3"
+PROMPT_VERSION = "v4"
 
 logger = logging.getLogger(__name__)
+
+# Errors that mean "could not reach the MCP server" (a network blip), not a bad itinerary
+CONNECTION_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout, anyio.BrokenResourceError)
+RETRY_DELAY_SECONDS = 2
 
 
 def trip_dates(start_date: date, end_date: date) -> list[date]:
@@ -36,7 +44,7 @@ Create a practical day-by-day itinerary using these details:
 Destination: {destination}
 Dates: {start_date.isoformat()} to {end_date.isoformat()} ({len(dates)} days: {date_list})
 Travelers: {travelers}
-Total budget: INR {budget:,.0f} for the whole group
+Total budget: INR {budget:,.0f} for the whole group, for costs at the destination only
 (about INR {per_person_per_day:,.0f} per person per day)
 
 Requirements:
@@ -51,6 +59,10 @@ Requirements:
    - Each day's total = its activity costs + accommodation + transport,
      and the trip total = the sum of the day totals.
 5. Try hard to keep the trip total within INR {budget:,.0f}.
+   - The budget is only for costs at {destination}: stay, food, local transport
+     and activities. Travel to and from {destination} (flights, long-distance
+     trains) is NOT part of it, so do not hold money back for it. When the
+     budget is generous, plan a more comfortable trip instead.
    - If the budget is tight, use the cheapest realistic options: free sights
      (beaches, temples, markets, walks), street food, hostels or dormitories,
      and public buses or shared transport.
@@ -99,6 +111,14 @@ def recompute_totals(plan: ItineraryPlan) -> ItineraryPlan:
     return plan.model_copy(update={"days": days, "estimated_total_cost_inr": trip_total})
 
 
+def is_connection_error(exc: BaseException) -> bool:
+    """True if the error, or any error wrapped inside it, is a connection problem.
+    The MCP library wraps errors in ExceptionGroups, so look inside them too."""
+    if isinstance(exc, BaseExceptionGroup):
+        return any(is_connection_error(inner) for inner in exc.exceptions)
+    return isinstance(exc, CONNECTION_ERRORS)
+
+
 async def generate_itinerary(
     destination: str,
     start_date: date,
@@ -106,12 +126,23 @@ async def generate_itinerary(
     travelers: int,
     budget: float,
     model: str | None = None,
+    attempts: int = 2,
 ) -> ItineraryPlan:
     prompt = build_prompt(destination, start_date, end_date, travelers, budget)
 
-    plan = await generate_with_mcp(
-        prompt=prompt,
-        model=model or config.OPENAI_MODEL,
-        output_type=ItineraryPlan,
-    )
-    return recompute_totals(plan)
+    for attempt in range(1, attempts + 1):
+        try:
+            plan = await generate_with_mcp(
+                prompt=prompt,
+                model=model or config.OPENAI_MODEL,
+                output_type=ItineraryPlan,
+            )
+            return recompute_totals(plan)
+        except Exception as exc:
+            # Only a connection problem is worth another try; anything else is a real failure
+            if attempt == attempts or not is_connection_error(exc):
+                raise
+            logger.warning(
+                "Could not reach the MCP server (attempt %s of %s), trying again", attempt, attempts
+            )
+            await asyncio.sleep(RETRY_DELAY_SECONDS)

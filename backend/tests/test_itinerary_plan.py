@@ -39,6 +39,14 @@ def test_prompt_asks_for_an_honest_budget():
     assert "set fits_budget to false" in prompt
 
 
+def test_prompt_says_the_budget_is_for_the_destination_only():
+    prompt = build_prompt("Hong Kong", date(2027, 1, 1), date(2027, 1, 4), 1, 60000)
+
+    assert "for costs at the destination only" in prompt
+    assert "Travel to and from Hong Kong (flights, long-distance" in prompt
+    assert "do not hold money back for it" in prompt
+
+
 def test_schema_is_accepted_by_openai_strict_mode():
     # OpenAI's strict JSON mode needs every field to be required.
     # This raises an error if the schema can't be converted.
@@ -64,3 +72,10 @@ def test_plan_to_text_warns_when_over_budget():
     text = plan_to_text(FAKE_PLAN.model_copy(update={"fits_budget": False}))
 
     assert "WARNING: this plan costs more than your budget." in text
+
+
+def test_plan_to_text_shows_the_total_and_notes_once():
+    text = plan_to_text(FAKE_PLAN)
+
+    assert text.count("Estimated total:") == 1
+    assert text.count(FAKE_PLAN.budget_notes) == 1
