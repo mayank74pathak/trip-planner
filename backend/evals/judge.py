@@ -21,6 +21,9 @@ from evals.dataset import EvalCase
 
 CRITERIA = ["cost_realism", "feasibility", "budget_use"]
 
+# Bump this whenever the rubric changes, so reports say which rubric gave the scores
+RUBRIC_VERSION = "v2"
+
 
 class CriterionScore(BaseModel):
     # The reason comes first, so the model thinks before it scores
@@ -50,10 +53,16 @@ feasibility: can each day actually be done?
   1 = several days are impossible in the time available
 
 budget_use: does the plan use the budget sensibly for this trip?
+The budget is for costs at the destination only. Travel to and from the
+destination (flights, long-distance trains) is NOT part of it, so leaving a
+large part of the budget unspent "for flights" is being too frugal.
   5 = spending fits the budget level (comfortable when it is generous, lean when
-      it is tight), and the notes say clearly what is not included (e.g. flights)
-  3 = noticeably too frugal or too lavish for the budget, or exclusions unclear
+      it is tight), and the notes are clear and match the numbers
+  3 = noticeably too frugal or too lavish for the budget, or the notes are unclear
   1 = ignores the budget, or the budget notes are misleading
+If no realistic plan can fit the budget, the best answer is the cheapest
+realistic plan that honestly says it is over budget and by how much. Score
+that 4 or 5: do not mark it down just for being over an impossible budget.
 
 Rules:
 - Judge only what is written in the itinerary.
@@ -64,10 +73,13 @@ Rules:
 
 def build_judge_prompt(plan: ItineraryPlan, case: EvalCase) -> str:
     per_person_per_day = case.budget / case.travelers / case.days
+    # Take the dates from the plan itself: a saved plan can be re-judged on a later day
+    first_day = plan.days[0].date if plan.days else case.start_date().isoformat()
+    last_day = plan.days[-1].date if plan.days else case.end_date().isoformat()
     return f"""
 Trip request:
 Destination: {case.destination}
-Dates: {case.start_date().isoformat()} to {case.end_date().isoformat()} ({case.days} days)
+Dates: {first_day} to {last_day} ({case.days} days)
 Travelers: {case.travelers}
 Budget: INR {case.budget:,.0f} for the whole group (about INR {per_person_per_day:,.0f} per person per day)
 

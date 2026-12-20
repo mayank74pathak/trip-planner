@@ -8,7 +8,8 @@ import pytest
 from openai.lib._pydantic import to_strict_json_schema
 
 from evals import run_evals
-from evals.judge import JudgeVerdict, build_judge_prompt, judge_plan
+from evals.dataset import EvalCase
+from evals.judge import RUBRIC, JudgeVerdict, build_judge_prompt, judge_plan
 from evals.run_evals import format_report, run_all
 from tests.test_graders import CASE, good_plan
 from tests.test_run_evals import CASES, fake_generate
@@ -45,6 +46,21 @@ def test_judge_prompt_has_the_trip_and_the_itinerary():
     assert "Stay: INR 3,000" in prompt
 
 
+def test_judge_prompt_uses_the_dates_in_the_plan():
+    # A saved plan re-judged on a later day: the dates must still match the plan
+    later = EvalCase(id="later", destination="Goa", start_in_days=99, days=3, travelers=2, budget=30000)
+    plan = good_plan()
+
+    prompt = build_judge_prompt(plan, later)
+
+    assert f"Dates: {plan.days[0].date} to {plan.days[-1].date}" in prompt
+
+
+def test_rubric_treats_flights_and_impossible_budgets_clearly():
+    assert "budget is for costs at the destination only" in RUBRIC
+    assert "do not mark it down just for being over an impossible budget" in RUBRIC
+
+
 def test_judge_returns_the_verdict():
     client = fake_judge_client(VERDICT)
 
@@ -78,7 +94,7 @@ def test_report_includes_judge_scores(monkeypatch):
     report = format_report(results, "test-model", "judge-model")
 
     assert results[0].judge["feasibility"]["score"] == 5
-    assert "LLM judge (judge-model): 2 itineraries scored 1-5" in report  # the errored trip isn't judged
+    assert "LLM judge (judge-model, rubric v2): 2 itineraries scored 1-5" in report  # errored trip not judged
     assert "cost_realism         3.0" in report
     assert "goa-3d: cost_realism 3/5: Every dinner costs the same 1,500." in report
 

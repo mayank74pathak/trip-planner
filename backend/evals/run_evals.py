@@ -24,7 +24,7 @@ from app import config
 from app.services.itinerary_service import PROMPT_VERSION, generate_itinerary
 from evals.dataset import EvalCase, load_cases
 from evals.graders import CheckResult, grade
-from evals.judge import CRITERIA, judge_plan
+from evals.judge import CRITERIA, RUBRIC_VERSION, judge_plan
 
 RESULTS_DIR = Path(__file__).parent / "results"
 
@@ -125,7 +125,11 @@ def judge_summary(results: list[CaseResult], judge_model: str) -> list[str]:
     """Average judge score per criterion, and the lowest scores with the judge's reasons."""
     judged = [r for r in results if r.judge]
     errors = [r for r in results if r.judge_error]
-    lines = ["", f"LLM judge ({judge_model}): {len(judged)} itineraries scored 1-5, higher is better"]
+    lines = [
+        "",
+        f"LLM judge ({judge_model}, rubric {RUBRIC_VERSION}): "
+        f"{len(judged)} itineraries scored 1-5, higher is better",
+    ]
 
     if judged:
         lines.append(f"  {'criterion':<16}{'average':>8}")
