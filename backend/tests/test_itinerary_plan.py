@@ -64,3 +64,8 @@ def test_plan_to_text_warns_when_over_budget():
     text = plan_to_text(FAKE_PLAN.model_copy(update={"fits_budget": False}))
 
     assert "WARNING: this plan costs more than your budget." in text
+def test_plan_to_text_shows_the_total_and_notes_once():
+    text = plan_to_text(FAKE_PLAN)
+
+    assert text.count("Estimated total:") == 1
+    assert text.count(FAKE_PLAN.budget_notes) == 1    

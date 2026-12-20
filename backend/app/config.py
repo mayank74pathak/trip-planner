@@ -36,3 +36,7 @@ CORS_ORIGINS = [
 # AI
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-6.1-terra")
 MCP_SERVER_URL = os.getenv("MCP_SERVER_URL", "http://127.0.0.1:8001/mcp")
+# LLM judge for evals (empty = same model and OpenAI account as the app)
+JUDGE_MODEL = os.getenv("JUDGE_MODEL") or OPENAI_MODEL
+JUDGE_BASE_URL = os.getenv("JUDGE_BASE_URL") or None  # e.g. https://api.groq.com/openai/v1
+JUDGE_API_KEY = os.getenv("JUDGE_API_KEY") or None  # None = use OPENAI_API_KEY

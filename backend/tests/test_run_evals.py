@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 
 from evals import run_evals
 from evals.dataset import EvalCase
-from evals.run_evals import format_report, pass_rates, run_all
+from evals.run_evals import describe_error, format_report, pass_rates, run_all
 from tests.test_graders import good_plan
 
 CASES = [
@@ -69,3 +69,9 @@ def test_save_results_keeps_dots_in_model_name(monkeypatch, tmp_path):
 
     assert saved.name.endswith("_gpt-6.1-terra.txt")
     assert (tmp_path / saved.name.replace(".txt", ".json")).exists()
+
+def test_describe_error_shows_the_real_cause_inside_an_exception_group():
+    group = ExceptionGroup("unhandled errors in a TaskGroup", [ConnectionError("All connection attempts failed")])
+
+    assert describe_error(group) == "ConnectionError: All connection attempts failed"
+    assert describe_error(ValueError("bad")) == "ValueError: bad"    

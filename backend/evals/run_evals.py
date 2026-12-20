@@ -6,7 +6,8 @@ It makes one real OpenAI request per trip, so start small:
 
     python -m evals.run_evals --limit 3          # first 3 trips
     python -m evals.run_evals --tag edge         # only the edge cases
-    python -m evals.run_evals                    # all 30 trips
+    python -m evals.run_evals                    # all trips
+    python -m evals.run_evals --judge            # also score each itinerary with the LLM judge
 """
 
 import argparse
@@ -23,6 +24,7 @@ from app import config
 from app.services.itinerary_service import PROMPT_VERSION, generate_itinerary
 from evals.dataset import EvalCase, load_cases
 from evals.graders import CheckResult, grade
+from evals.judge import CRITERIA, judge_plan
 
 RESULTS_DIR = Path(__file__).parent / "results"
 
@@ -35,13 +37,23 @@ class CaseResult:
     error: str | None = None  # set when the AI call failed
     checks: list[CheckResult] = field(default_factory=list)
     plan: dict | None = None  # the itinerary, saved so you can read it later
+    judge: dict | None = None  # the LLM judge's scores and reasons (with --judge)
+    judge_error: str | None = None
 
     @property
     def passed_all(self) -> bool:
         return self.error is None and all(check.passed for check in self.checks)
 
 
-async def run_case(case: EvalCase, model: str) -> CaseResult:
+def describe_error(exc: BaseException) -> str:
+    """The real cause of an error. Libraries like MCP wrap errors in an
+    ExceptionGroup ("unhandled errors in a TaskGroup"), which hides the cause."""
+    while isinstance(exc, BaseExceptionGroup) and exc.exceptions:
+        exc = exc.exceptions[0]
+    return f"{type(exc).__name__}: {exc}"
+
+
+async def run_case(case: EvalCase, model: str, judge_model: str | None = None) -> CaseResult:
     """Generate and grade one itinerary. Errors are recorded, not raised,
     so one failed trip doesn't stop the whole run."""
     started = time.perf_counter()
@@ -56,19 +68,29 @@ async def run_case(case: EvalCase, model: str) -> CaseResult:
         )
     except Exception as exc:  # noqa: BLE001 - any failure counts as a failed case
         return CaseResult(
-            case.id, case.tags, time.perf_counter() - started, error=f"{type(exc).__name__}: {exc}"
+            case.id, case.tags, time.perf_counter() - started, error=describe_error(exc)
         )
 
-    return CaseResult(
+    result = CaseResult(
         case_id=case.id,
         tags=case.tags,
-        seconds=time.perf_counter() - started,
+        seconds=time.perf_counter() - started,  # generation time only, not judging
         checks=grade(plan, case),
         plan=plan.model_dump(mode="json"),
     )
 
+    if judge_model:
+        try:
+            verdict = await judge_plan(plan, case, model=judge_model)
+            result.judge = verdict.model_dump()
+        except Exception as exc:  # noqa: BLE001 - a judge failure must not lose the itinerary
+            result.judge_error = describe_error(exc)
+    return result
 
-async def run_all(cases: list[EvalCase], model: str, concurrency: int) -> list[CaseResult]:
+
+async def run_all(
+    cases: list[EvalCase], model: str, concurrency: int, judge_model: str | None = None
+) -> list[CaseResult]:
     """Run several trips at the same time (but not too many, to respect rate limits)."""
     semaphore = asyncio.Semaphore(concurrency)
     done = 0
@@ -76,7 +98,7 @@ async def run_all(cases: list[EvalCase], model: str, concurrency: int) -> list[C
     async def run_one(case: EvalCase) -> CaseResult:
         nonlocal done
         async with semaphore:
-            result = await run_case(case, model)
+            result = await run_case(case, model, judge_model)
         done += 1
         status = "error" if result.error else ("pass" if result.passed_all else "fail")
         print(f"  [{done}/{len(cases)}] {case.id}: {status} ({result.seconds:.0f}s)")
@@ -99,7 +121,35 @@ def percent(passed: int, total: int) -> str:
     return f"{100 * passed / total:5.1f}%" if total else "   n/a"
 
 
-def format_report(results: list[CaseResult], model: str) -> str:
+def judge_summary(results: list[CaseResult], judge_model: str) -> list[str]:
+    """Average judge score per criterion, and the lowest scores with the judge's reasons."""
+    judged = [r for r in results if r.judge]
+    errors = [r for r in results if r.judge_error]
+    lines = ["", f"LLM judge ({judge_model}): {len(judged)} itineraries scored 1-5, higher is better"]
+
+    if judged:
+        lines.append(f"  {'criterion':<16}{'average':>8}")
+        for name in CRITERIA:
+            scores = [r.judge[name]["score"] for r in judged]
+            lines.append(f"  {name:<16}{sum(scores) / len(scores):>8.1f}")
+
+        low = sorted(
+            (r.judge[name]["score"], r.case_id, name, r.judge[name]["reason"])
+            for r in judged
+            for name in CRITERIA
+            if r.judge[name]["score"] <= 3
+        )
+        if low:
+            lines += ["", "Lowest judge scores (3 or less):"]
+            lines += [f"  {case_id}: {name} {score}/5: {reason}" for score, case_id, name, reason in low]
+
+    if errors:
+        lines += ["", f"Judge errors: {len(errors)}"]
+        lines += [f"  {r.case_id}: {r.judge_error}" for r in errors]
+    return lines
+
+
+def format_report(results: list[CaseResult], model: str, judge_model: str | None = None) -> str:
     total = len(results)
     errors = [r for r in results if r.error]
     fully_passed = sum(r.passed_all for r in results)
@@ -131,6 +181,7 @@ def format_report(results: list[CaseResult], model: str) -> str:
     flagged = [r.case_id for r in results if r.plan and not r.plan["fits_budget"]]
     lines += ["", f"Plans honestly flagged as over budget: {len(flagged)}"]
     lines += [f"  {case_id}" for case_id in flagged]
+
     failures = [r for r in results if not r.passed_all]
     if failures:
         lines += ["", "Failures:"]
@@ -141,6 +192,9 @@ def format_report(results: list[CaseResult], model: str) -> str:
             for check in result.checks:
                 if not check.passed:
                     lines.append(f"  {result.case_id}: {check.name}: {check.detail}")
+
+    if judge_model:
+        lines += judge_summary(results, judge_model)
 
     return "\n".join(lines)
 
@@ -165,6 +219,8 @@ def main() -> None:
     parser.add_argument("--tag", help="only run trips with this tag, e.g. edge")
     parser.add_argument("--model", default=config.OPENAI_MODEL, help="OpenAI model to test")
     parser.add_argument("--concurrency", type=int, default=3, help="trips to run at the same time")
+    parser.add_argument("--judge", action="store_true", help="also score each itinerary with the LLM judge")
+    parser.add_argument("--judge-model", default=config.JUDGE_MODEL, help="model for the LLM judge")
     args = parser.parse_args()
 
     # Keep the app's detailed logs quiet, so the progress lines are readable
@@ -177,9 +233,12 @@ def main() -> None:
         raise SystemExit("No trips match those options.")
 
     print(f"Running {len(cases)} trips with {args.model} ({args.concurrency} at a time)...")
-    results = asyncio.run(run_all(cases, args.model, args.concurrency))
+    judge_model = args.judge_model if args.judge else None
+    if judge_model:
+        print(f"Judging each itinerary with {judge_model}")
+    results = asyncio.run(run_all(cases, args.model, args.concurrency, judge_model))
 
-    report = format_report(results, args.model)
+    report = format_report(results, args.model, judge_model)
     print()
     print(report)
     saved = save_results(results, args.model, report)

@@ -1,0 +1,45 @@
+Eval report: 7 trips, model gpt-6.1-terra, prompt v3
+
+Itineraries passing every check: 6/7 (85.7%)
+Errors (no itinerary): 1
+Average time per trip: 39s
+
+check                                        pass rate   passed
+------------------------------------------------------------------
+covers every day                                100.0%   6/6
+dates correct and in order                      100.0%   6/6
+morning, afternoon and evening every day        100.0%   6/6
+day costs add up                                100.0%   6/6
+trip total adds up                              100.0%   6/6
+budget is honest                                100.0%   6/6
+stay cost every night except the last           100.0%   6/6
+no negative costs                               100.0%   6/6
+
+By tag (itineraries passing every check):
+  edge                   50.0%   1/2
+  group                 100.0%   3/3
+  international          85.7%   6/7
+  normal                100.0%   5/5
+  one-day                 0.0%   0/1
+  solo                   50.0%   1/2
+  tiny-budget           100.0%   1/1
+  unknown-city           85.7%   6/7
+
+Plans honestly flagged as over budget: 1
+  paris-3d-tiny-budget
+
+Failures:
+  london-1d-solo: ERROR BrokenResourceError: 
+
+LLM judge (gpt-6.1-terra): 6 itineraries scored 1-5, higher is better
+  criterion        average
+  cost_realism         3.8
+  feasibility          4.5
+  budget_use           3.3
+
+Lowest judge scores (3 or less):
+  hong-kong-4d-solo: budget_use 3/5: The plan is quite frugal for a ₹60,000 budget, relying on a hostel and inexpensive meals. However, it clearly reserves the unspent amount for excluded costs, including international flights.
+  kathmandu-4d-friends: budget_use 3/5: The plan stays within budget and clearly lists exclusions, but is quite frugal with one-third of the budget unspent. Its claim of INR 500 per person per day for food, transport and sightseeing is inconsistent with the stated total: those costs average about INR 1,219 per person per day after lodging.
+  paris-3d-tiny-budget: budget_use 3/5: The plan is appropriately lean and clearly explains its exclusions, but at ₹20,700 it exceeds the requested budget by more than 100%.
+  paris-3d-tiny-budget: cost_realism 3/5: The hostel, grocery meals and metro allowances are plausible for two on a lean Paris trip. However, identical meal estimates throughout look like rough averages rather than place-specific prices.
+  singapore-3d-couple: budget_use 3/5: The estimate is very frugal for an INR 80,000 budget, spending less than 40% on the in-Singapore plan. Flights, visas and insurance are clearly excluded, but their unknown costs mean the whole-trip budget cannot yet be verified.
