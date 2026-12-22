@@ -3,11 +3,11 @@
 #   frontend  → http://localhost:5173
 #   backend   → http://localhost:8000/docs
 #   mcp       → internal only (the backend talks to it)
-#   db        → Postgres, data kept in a Docker volume
+#   db        → Postgres with pgvector (for RAG), data kept in a Docker volume
 
 services:
   db:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: trip
       POSTGRES_PASSWORD: trip

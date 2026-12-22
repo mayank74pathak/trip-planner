@@ -1,5 +1,6 @@
+from app.models.guide_chunk import GuideChunk
 from app.models.itinerary import Itinerary
 from app.models.trip import Trip
 from app.models.user import User
 
-__all__ = ["Itinerary", "Trip", "User"]
+__all__ = ["GuideChunk", "Itinerary", "Trip", "User"]

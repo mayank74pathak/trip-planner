@@ -10,3 +10,4 @@ pwdlib[argon2]
 openai
 mcp==1.30.0
 alembic
+pgvector
