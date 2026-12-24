@@ -25,7 +25,13 @@ services:
     build: ./mcp-server
     environment:
       PORT: "8001"
-
+      DATABASE_URL: postgresql://trip:trip@db:5432/trip_planner
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports:
+      - "8001:8001" # so evals running on your Mac can use this MCP server
+    depends_on:
+      db:
+        condition: service_healthy
   backend:
     build: ./backend
     environment:
