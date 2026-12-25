@@ -328,6 +328,16 @@ on its closed day.
 - Only 3 cities are covered so far. Adding a city means adding one Markdown file and
   running ingest again, with no code changes.
 
+**Live demo:** https://trip-planner-delta-ivory.vercel.app
+(free hosting: the first request after a quiet period can take about a minute while the servers wake up)
+
+| Part                    | Hosted on |
+| ----------------------- | --------- |
+| Frontend (React + Vite) | Vercel    |
+| Backend API (FastAPI)   | Render    |
+| MCP tool server         | Render    |
+| Postgres + pgvector     | Render    |
+
 ## License
 
 [MIT](LICENSE) © 2026 Mayank Pathak
