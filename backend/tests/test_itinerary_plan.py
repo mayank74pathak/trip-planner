@@ -55,6 +55,12 @@ def test_schema_is_accepted_by_openai_strict_mode():
     assert schema["additionalProperties"] is False
     assert set(schema["required"]) == set(ItineraryPlan.model_fields)
 
+def test_prompt_asks_the_model_to_use_the_travel_guides():
+    prompt = build_prompt("Jaipur", date(2027, 1, 1), date(2027, 1, 3), 2, 30000)
+
+    assert "Use search_travel_guide" in prompt
+    assert "Indian and foreign" in prompt
+    assert "use it instead of your own estimate" in prompt
 
 def test_plan_to_text_contains_days_places_and_total():
     text = plan_to_text(FAKE_PLAN)
