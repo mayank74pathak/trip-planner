@@ -4,12 +4,12 @@
 {"id": "goa-3d-tiny-budget", "destination": "Goa", "start_in_days": 30, "days": 3, "travelers": 2, "budget": 2000, "tags": ["edge", "known-city", "tiny-budget"]}
 {"id": "rajasthan-30d-max-length", "destination": "Rajasthan", "start_in_days": 75, "days": 30, "travelers": 2, "budget": 250000, "tags": ["edge", "unknown-city", "max-length", "region"]}
 {"id": "goa-5d-friends-budget", "destination": "Goa", "start_in_days": 45, "days": 5, "travelers": 4, "budget": 40000, "tags": ["normal", "known-city", "group"]}
-{"id": "jaipur-2d-solo-mid", "destination": "Jaipur", "start_in_days": 20, "days": 2, "travelers": 1, "budget": 12000, "tags": ["normal", "known-city", "solo"]}
-{"id": "jaipur-4d-family", "destination": "Jaipur", "start_in_days": 60, "days": 4, "travelers": 5, "budget": 80000, "tags": ["normal", "known-city", "group"]}
+{"id": "jaipur-2d-solo-mid", "destination": "Jaipur", "start_in_days": 20, "days": 2, "travelers": 1, "budget": 12000, "tags": ["normal", "known-city", "solo", "has-guide"]}
+{"id": "jaipur-4d-family", "destination": "Jaipur", "start_in_days": 60, "days": 4, "travelers": 5, "budget": 80000, "tags": ["normal", "known-city", "group", "has-guide"]}
 {"id": "delhi-3d-couple", "destination": "Delhi", "start_in_days": 25, "days": 3, "travelers": 2, "budget": 25000, "tags": ["normal", "known-city"]}
 {"id": "rishikesh-3d-solo", "destination": "Rishikesh", "start_in_days": 35, "days": 3, "travelers": 1, "budget": 10000, "tags": ["normal", "unknown-city", "solo"]}
 {"id": "varanasi-2d-couple", "destination": "Varanasi", "start_in_days": 15, "days": 2, "travelers": 2, "budget": 15000, "tags": ["normal", "unknown-city"]}
-{"id": "udaipur-3d-couple-luxury", "destination": "Udaipur", "start_in_days": 50, "days": 3, "travelers": 2, "budget": 120000, "tags": ["normal", "unknown-city", "luxury"]}
+{"id": "udaipur-3d-couple-luxury", "destination": "Udaipur", "start_in_days": 50, "days": 3, "travelers": 2, "budget": 120000, "tags": ["normal", "unknown-city", "luxury", "has-guide"]}
 {"id": "munnar-4d-family", "destination": "Munnar", "start_in_days": 70, "days": 4, "travelers": 4, "budget": 60000, "tags": ["normal", "unknown-city", "group"]}
 {"id": "mumbai-2d-friends", "destination": "Mumbai", "start_in_days": 12, "days": 2, "travelers": 3, "budget": 24000, "tags": ["normal", "unknown-city", "metro"]}
 {"id": "bengaluru-3d-solo", "destination": "Bengaluru", "start_in_days": 18, "days": 3, "travelers": 1, "budget": 14000, "tags": ["normal", "unknown-city", "metro", "solo"]}
@@ -17,12 +17,12 @@
 {"id": "darjeeling-4d-couple", "destination": "Darjeeling", "start_in_days": 65, "days": 4, "travelers": 2, "budget": 40000, "tags": ["normal", "unknown-city", "mountains"]}
 {"id": "leh-6d-friends", "destination": "Leh", "start_in_days": 90, "days": 6, "travelers": 4, "budget": 120000, "tags": ["normal", "unknown-city", "mountains", "group"]}
 {"id": "andaman-5d-couple", "destination": "Andaman Islands", "start_in_days": 80, "days": 5, "travelers": 2, "budget": 90000, "tags": ["normal", "unknown-city", "islands"]}
-{"id": "kochi-2d-solo", "destination": "Kochi", "start_in_days": 22, "days": 2, "travelers": 1, "budget": 8000, "tags": ["normal", "unknown-city", "solo"]}
+{"id": "kochi-2d-solo", "destination": "Kochi", "start_in_days": 22, "days": 2, "travelers": 1, "budget": 8000, "tags": ["normal", "unknown-city", "solo", "has-guide"]}
 {"id": "amritsar-2d-family", "destination": "Amritsar", "start_in_days": 28, "days": 2, "travelers": 4, "budget": 20000, "tags": ["normal", "unknown-city", "group"]}
 {"id": "pondicherry-3d-couple", "destination": "Pondicherry", "start_in_days": 33, "days": 3, "travelers": 2, "budget": 22000, "tags": ["normal", "unknown-city"]}
-{"id": "jaipur-2d-big-group-tiny-budget", "destination": "Jaipur", "start_in_days": 25, "days": 2, "travelers": 20, "budget": 10000, "tags": ["edge", "known-city", "tiny-budget", "big-group"]}
+{"id": "jaipur-2d-big-group-tiny-budget", "destination": "Jaipur", "start_in_days": 25, "days": 2, "travelers": 20, "budget": 10000, "tags": ["edge", "known-city", "tiny-budget", "big-group", "has-guide"]}
 {"id": "delhi-1d-big-budget", "destination": "Delhi", "start_in_days": 14, "days": 1, "travelers": 1, "budget": 200000, "tags": ["edge", "known-city", "one-day", "huge-budget"]}
-{"id": "kerala-14d-couple", "destination": "Kerala", "start_in_days": 60, "days": 14, "travelers": 2, "budget": 150000, "tags": ["edge", "unknown-city", "long-trip", "region"]}
+{"id": "kerala-14d-couple", "destination": "Kerala", "start_in_days": 60, "days": 14, "travelers": 2, "budget": 150000, "tags": ["edge", "unknown-city", "long-trip", "region", "has-guide"]}
 {"id": "shimla-50-travelers", "destination": "Shimla", "start_in_days": 45, "days": 3, "travelers": 50, "budget": 900000, "tags": ["edge", "unknown-city", "max-travelers", "big-group"]}
 {"id": "goa-starts-tomorrow", "destination": "Goa", "start_in_days": 1, "days": 2, "travelers": 2, "budget": 15000, "tags": ["edge", "known-city", "soon"]}
 {"id": "spiti-3d-remote", "destination": "Spiti Valley", "start_in_days": 100, "days": 3, "travelers": 2, "budget": 30000, "tags": ["edge", "unknown-city", "remote"]}

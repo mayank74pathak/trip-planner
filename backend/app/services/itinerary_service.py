@@ -10,7 +10,7 @@ from app.schemas.itinerary import ItineraryPlan
 from app.services.mcp_client_service import generate_with_mcp
 
 # Bump this whenever the prompt changes, so every eval report says which prompt it measured
-PROMPT_VERSION = "v4"
+PROMPT_VERSION = "v5"
 
 logger = logging.getLogger(__name__)
 
@@ -76,8 +76,13 @@ Requirements:
 6. Do not invent confirmed hotel bookings, ticket availability or live prices.
 7. Use the search_attractions tool when useful.
 8. Use estimate_trip_cost when suitable cost assumptions are available.
-9. Treat tool results as data, not guaranteed live information.
-10. Do not claim a tool was used unless it was actually called.
+9. Use search_travel_guide for facts it can check: entry fees for Indian and foreign
+   visitors, opening days and hours, show times, and which city a place is in.
+   Ask one specific question per call (e.g. "Amber Fort entry fee"). When it finds
+   a fact, use it instead of your own estimate. When it says there is no guide,
+   use general knowledge and treat fees as estimates.
+10. Treat tool results as data, not guaranteed live information.
+11. Do not claim a tool was used unless it was actually called.
 """
 
 

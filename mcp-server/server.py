@@ -2,6 +2,8 @@ import os
 
 from mcp.server.fastmcp import FastMCP
 
+import guide_search
+
 # Read the port assigned by Render
 PORT = int(os.getenv("PORT", "8001"))
 
@@ -98,6 +100,14 @@ def search_attractions(destination: str) -> dict:
         ),
     }
 
+@mcp.tool()
+async def search_travel_guide(destination: str, question: str) -> dict:
+    """Search verified travel guides for facts about one destination: entry fees for
+    Indian and foreign visitors, opening days and hours, show times, and which city a
+    place is in. Ask one specific question per call, e.g. "Amber Fort entry fee".
+    Each result includes its sources. found is false when there is no guide for the
+    destination."""
 
+    return await guide_search.search(destination, question)
 if __name__ == "__main__":
     mcp.run(transport="streamable-http")

@@ -284,6 +284,50 @@ retrieval (RAG) next.
 **Reliability:** about 1 in 7 trips hit an MCP connection timeout. Generation now retries
 once, for connection errors only: in the final run all 5 timeouts recovered (0 errors).
 
+## RAG: verified city guides
+
+**Problem:** the judge found the model guessing entry fees from memory (often old,
+pre-2026 prices) and sometimes placing attractions in the wrong city.
+
+**Design**
+
+```
+backend/knowledge/guides/*.md  ──ingest──►  pgvector (guide_chunks)  ──►  MCP tool search_travel_guide  ──►  model
+   source of truth, in Git          embeddings (text-embedding-3-small)     city filter + vector search
+```
+
+- **Markdown guides** (Jaipur, Udaipur, Kochi): one `##` section = one chunk; every
+  section has sources and a `checked` date. Rules in `backend/knowledge/README.md`,
+  enforced by tests.
+- **Ingest** (`python -m app.knowledge.ingest`) embeds each section with its city and title
+  (contextual chunk headers) and rebuilds the table, so the database always matches the files.
+- **Agentic RAG:** the model calls `search_travel_guide(destination, question)` when it needs
+  a fact. The search filters by city first (metadata filter), then ranks by cosine distance
+  (`<=>`). Unknown cities get an honest "no verified guide" answer.
+
+**Results** (prompt v4 → v5, the 6 eval trips to cities with a guide, LLM judge 1–5)
+
+|                   | Before (no RAG) | After (RAG) |
+| ----------------- | --------------- | ----------- |
+| cost_realism      | 3.33            | **3.7**     |
+| feasibility       | 4.0             | **4.5**     |
+| budget_use        | 4.33            | 4.2         |
+| all 8 rule checks | 6/6             | 6/6         |
+
+**Fact check:** plans used the 2026 revised fees that exist only in the guides (Amber Fort
+₹1,000 and Hawa Mahal ₹600 for foreign visitors, where older websites say ₹500 and ₹200).
+No Jaipur plan included the Udaipur puppet show, and Mattancherry Palace was never visited
+on its closed day.
+
+**Limitations**
+
+- Small sample (6 trips), so the score changes are directional, not proof.
+- The trip request doesn't say whether travelers are Indian or foreign, so a plan can mix
+  both fee types.
+- The city filter matches exact names: a trip to "Kerala" doesn't find the Kochi guide.
+- Only 3 cities are covered so far. Adding a city means adding one Markdown file and
+  running ingest again, with no code changes.
+
 ## License
 
 [MIT](LICENSE) © 2026 Mayank Pathak
